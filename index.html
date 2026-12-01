@@ -690,6 +690,11 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
+      getAuth,
+      signInAnonymously,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
       getFirestore,
       collection,
       addDoc,
@@ -720,9 +725,22 @@
 
     // Initialize Firebase Modular SDK & Firestore collection references
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
     const bookingsCollection = collection(db, "bookings");
     const adminConfigDocRef = doc(db, "settings", "adminConfig");
+
+    // Ensure Anonymous Auth session if enabled in Firebase Console so
+    // `allow read, write: if request.auth != null;` rules also succeed.
+    signInAnonymously(auth).catch((err) => {
+      console.warn("Anonymous auth optional fallback:", err?.code || err?.message || err);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && isUsingLocalFallback) {
+        startBookingsListener();
+      }
+    });
 
     // =======================================================================
     // 2. APPLICATION STATE (DEFAULT = VIEWER MODE)
@@ -1654,6 +1672,64 @@
         showToast("Deleted locally (Firestore write blocked or offline)", "error");
       }
     });
+
+    // Push local cached bookings & passcode into Firestore so collections appear in Console
+    async function pushLocalDataToFirestore() {
+      if (!isAdminMode) return;
+
+      const localItems = readLocalCache();
+      let syncedCount = 0;
+
+      try {
+        for (const item of localItems) {
+          const cleanItem = {
+            status: (item.status || "PENDING").toUpperCase(),
+            bookingType: (item.bookingType || "CULTURAL").toUpperCase(),
+            date: item.date || toYMD(new Date()),
+            endDate: item.endDate || "",
+            title: item.title || "(Untitled)",
+            notes: item.notes || "",
+            updatedAt: serverTimestamp(),
+            createdAt: serverTimestamp()
+          };
+
+          if (typeof item.id === "string" && !item.id.startsWith("local_")) {
+            await setDoc(doc(db, "bookings", item.id), cleanItem, { merge: true });
+          } else {
+            await addDoc(bookingsCollection, cleanItem);
+          }
+          syncedCount += 1;
+        }
+
+        await setDoc(
+          adminConfigDocRef,
+          { passcode: currentAdminPasscode, updatedAt: serverTimestamp() },
+          { merge: true }
+        );
+
+        startBookingsListener();
+        showToast(
+          syncedCount > 0
+            ? `Synced ${syncedCount} local booking(s) to Firebase`
+            : "Connected & initialized Firebase config",
+          "success"
+        );
+      } catch (err) {
+        console.warn("Push local data to Firestore failed:", err?.code || err?.message || err);
+        showToast("Check Firestore Rules & enable Anonymous Auth in Firebase", "error");
+      }
+    }
+
+    document.getElementById("admin-tab-new-booking-btn")?.insertAdjacentHTML(
+      "afterend",
+      `<button id="admin-tab-sync-firebase-btn" type="button"
+        class="sm:col-span-2 w-full py-3 px-4 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 font-bold text-xs sm:text-sm hover:bg-emerald-100 flex items-center justify-center gap-2 transition">
+        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+        <span>Push Local Bookings &amp; PW to Firebase</span>
+      </button>`
+    );
+
+    document.getElementById("admin-tab-sync-firebase-btn")?.addEventListener("click", pushLocalDataToFirestore);
 
     // =======================================================================
     // 8. NAVIGATION, FILTERS, SEARCH & HELPERS
