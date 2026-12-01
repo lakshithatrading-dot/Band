@@ -108,7 +108,7 @@
       </div>
     </div>
 
-    <!-- Mobile & Compact Tab Switcher Bar (Calendar | Day Bookings | Admin) -->
+    <!-- Mobile & Compact Tab Switcher Bar (Calendar | Day Bookings | All Bookings | Admin) -->
     <nav aria-label="Primary Tabs" class="w-full px-4 sm:px-6 lg:px-8 pb-2.5 flex items-center gap-2">
       <button id="tab-btn-calendar" type="button" data-tab="calendar"
         class="app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">
@@ -149,6 +149,11 @@
             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 font-bold text-white shrink-0 transition">
             <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
             <span>Change PW</span>
+          </button>
+          <button id="banner-firebase-cfg-btn" type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 font-bold text-white shrink-0 transition">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span>Firebase</span>
           </button>
           <button id="banner-exit-admin-btn" type="button"
             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 font-bold text-white shrink-0 transition">
@@ -404,6 +409,12 @@
             <i data-lucide="key-round" class="w-4 h-4"></i>
             <span>Change Staff Passcode</span>
           </button>
+
+          <button id="admin-tab-firebase-cfg-btn" type="button"
+            class="sm:col-span-2 w-full py-3 px-4 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 font-bold text-xs sm:text-sm hover:bg-blue-100 flex items-center justify-center gap-2 transition">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span>Firebase Config (Separate PW Required)</span>
+          </button>
         </div>
       </div>
     </section>
@@ -626,18 +637,18 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: CHANGE STAFF PASSCODE MODAL (SAVES TO FIRESTORE)             -->
+  <!-- MODAL 4: CHANGE PASSCODES MODAL (STAFF PW + FIREBASE PW)              -->
   <!-- ===================================================================== -->
   <div id="change-passcode-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
           <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
             <i data-lucide="key-round" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Change Passcode</h3>
-            <p class="text-xs text-slate-500">Syncs new password via Firebase Firestore</p>
+            <h3 class="text-base font-extrabold text-slate-900">Change Passcodes</h3>
+            <p class="text-xs text-slate-500">Update Staff PW or Firebase Config PW</p>
           </div>
         </div>
         <button type="button" data-dismiss="change-passcode-modal"
@@ -648,16 +659,25 @@
 
       <form id="change-passcode-form" class="space-y-3.5">
         <div>
+          <label for="pw-target-select" class="block text-xs font-bold text-slate-700 mb-1">Which Passcode to Change?</label>
+          <select id="pw-target-select"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900">
+            <option value="STAFF">Staff Admin Passcode</option>
+            <option value="FIREBASE">Firebase Config Passcode (API Key)</option>
+          </select>
+        </div>
+
+        <div>
           <label for="current-passcode-input" class="block text-xs font-bold text-slate-700 mb-1">Current Passcode</label>
           <input id="current-passcode-input" type="password" required autocomplete="current-password"
-            placeholder="Enter current staff passcode..."
+            placeholder="Enter current passcode..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
         </div>
 
         <div>
           <label for="new-passcode-input" class="block text-xs font-bold text-slate-700 mb-1">New Passcode</label>
           <input id="new-passcode-input" type="password" required minlength="3" autocomplete="new-password"
-            placeholder="Enter new staff passcode..."
+            placeholder="Enter new passcode..."
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
         </div>
 
@@ -685,10 +705,118 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL 5A: FIREBASE CONFIG DEDICATED PASSWORD GATE MODAL              -->
+  <!-- ===================================================================== -->
+  <div id="firebase-auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="shield-lock" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Firebase Config Passcode</h3>
+            <p class="text-xs text-slate-500">Separate password required to edit API key</p>
+          </div>
+        </div>
+        <button type="button" data-dismiss="firebase-auth-modal"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="firebase-auth-form" class="space-y-4">
+        <div>
+          <label for="firebase-gate-passcode-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+            Firebase Config Password
+          </label>
+          <input id="firebase-gate-passcode-input" type="password" required autocomplete="off"
+            placeholder="Enter Firebase config password..."
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
+        </div>
+
+        <p id="firebase-gate-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+          Incorrect Firebase config passcode.
+        </p>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-sm hover:bg-blue-700 active:scale-[0.99] transition shadow-xs">
+          Unlock Firebase Settings
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5B: IN-APP FIREBASE API KEY / PROJECT SWITCHER MODAL            -->
+  <!-- ===================================================================== -->
+  <div id="firebase-config-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Firebase API &amp; Project Config</h3>
+            <p id="active-firebase-project-label" class="text-xs text-slate-500">Active Project: test-81244</p>
+          </div>
+        </div>
+        <button type="button" data-dismiss="firebase-config-modal"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3.5">
+        Paste your <code class="font-bold">firebaseConfig</code> block (with <code class="font-bold">apiKey</code>, <code class="font-bold">projectId</code>, etc.) or JSON from Firebase Console. Saves directly on this device without rebuilding the Android app.
+      </p>
+
+      <form id="firebase-config-form" class="space-y-3">
+        <div>
+          <label for="firebase-snippet-input" class="block text-xs font-bold text-slate-700 mb-1">
+            Paste Firebase Config Snippet or JSON
+          </label>
+          <textarea id="firebase-snippet-input" rows="7" spellcheck="false"
+            placeholder='const firebaseConfig = {
+  apiKey: "...",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  storageBucket: "your-app.firebasestorage.app",
+  messagingSenderId: "...",
+  appId: "..."
+};'
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"></textarea>
+        </div>
+
+        <p id="firebase-config-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button id="reset-default-firebase-btn" type="button"
+            class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+            Reset Default
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button type="button" data-dismiss="firebase-config-modal"
+              class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+              Cancel
+            </button>
+            <button type="submit"
+              class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition">
+              Save &amp; Connect
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- FIREBASE v10 MODULAR SDK + APPLICATION SCRIPT                         -->
   <!-- ===================================================================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       signInAnonymously,
@@ -708,12 +836,15 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =======================================================================
-    // 1. CONFIGURATION CONSTANTS
+    // 1. CONFIGURATION CONSTANTS & DYNAMIC FIREBASE INITIALIZER
     // =======================================================================
-    const DEFAULT_ADMIN_PASSCODE = "1234"; // Fallback passcode until changed & saved to Firestore
+    const DEFAULT_ADMIN_PASSCODE = "1234"; // Fallback staff passcode until changed & saved to Firestore
+    const DEFAULT_FIREBASE_CONFIG_PASSCODE = "9999"; // Separate fallback password for Firebase API key edits
     const LOCAL_PASSCODE_KEY = "instrument_sound_admin_passcode_v1";
+    const LOCAL_FIREBASE_PW_KEY = "instrument_sound_firebase_pw_v1";
+    const LOCAL_FIREBASE_CFG_KEY = "instrument_sound_firebase_config_v1";
 
-    const firebaseConfig = {
+    const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAHktg-gMCtiaT_wvZ-GqJgL74MiHVg4KU",
       authDomain: "test-81244.firebaseapp.com",
       projectId: "test-81244",
@@ -723,24 +854,155 @@
       measurementId: "G-34FPXRDHB1"
     };
 
-    // Initialize Firebase Modular SDK & Firestore collection references
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const bookingsCollection = collection(db, "bookings");
-    const adminConfigDocRef = doc(db, "settings", "adminConfig");
-
-    // Ensure Anonymous Auth session if enabled in Firebase Console so
-    // `allow read, write: if request.auth != null;` rules also succeed.
-    signInAnonymously(auth).catch((err) => {
-      console.warn("Anonymous auth optional fallback:", err?.code || err?.message || err);
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      if (user && isUsingLocalFallback) {
-        startBookingsListener();
+    function readActiveFirebaseConfig() {
+      try {
+        const raw = localStorage.getItem(LOCAL_FIREBASE_CFG_KEY);
+        if (!raw) return { ...DEFAULT_FIREBASE_CONFIG };
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.apiKey === "string" && typeof parsed.projectId === "string") {
+          return { ...DEFAULT_FIREBASE_CONFIG, ...parsed };
+        }
+      } catch (err) {
+        console.warn("Saved Firebase config read error:", err);
       }
-    });
+      return { ...DEFAULT_FIREBASE_CONFIG };
+    }
+
+    function writeActiveFirebaseConfig(cfg) {
+      try {
+        localStorage.setItem(LOCAL_FIREBASE_CFG_KEY, JSON.stringify(cfg));
+      } catch (err) {
+        console.warn("Saved Firebase config write error:", err);
+      }
+    }
+
+    function clearActiveFirebaseConfig() {
+      try {
+        localStorage.removeItem(LOCAL_FIREBASE_CFG_KEY);
+      } catch (_) {
+        // Ignore storage errors
+      }
+    }
+
+    // Parses either a JS `const firebaseConfig = { ... }` snippet or a JSON object string
+    function parseFirebaseConfigInput(rawText) {
+      const trimmed = String(rawText || "").trim();
+      if (!trimmed) {
+        throw new Error("Please paste a Firebase configuration snippet or JSON.");
+      }
+
+      // First try standard JSON parse if it looks like JSON
+      if (trimmed.startsWith("{")) {
+        try {
+          const obj = JSON.parse(trimmed);
+          if (obj && obj.apiKey && obj.projectId) {
+            return obj;
+          }
+        } catch (_) {
+          // Fall through to object-literal key extraction
+        }
+      }
+
+      // Extract key: "value" or key: 'value' pairs from pasted JS config snippets
+      const keys = [
+        "apiKey",
+        "authDomain",
+        "projectId",
+        "storageBucket",
+        "messagingSenderId",
+        "appId",
+        "measurementId"
+      ];
+      const extracted = {};
+      for (const key of keys) {
+        const match = trimmed.match(new RegExp(`\\b${key}\\s*:\\s*["']([^"']+)["']`));
+        if (match && match[1]) {
+          extracted[key] = match[1].trim();
+        }
+      }
+
+      if (!extracted.apiKey || !extracted.projectId) {
+        throw new Error("Could not find valid apiKey and projectId in the pasted text.");
+      }
+
+      return extracted;
+    }
+
+    let firebaseConfig = readActiveFirebaseConfig();
+    let app = null;
+    let auth = null;
+    let db = null;
+    let bookingsCollection = null;
+    let adminConfigDocRef = null;
+    let unsubscribeAdminConfig = null;
+    let appInstanceCounter = 0;
+
+    async function initFirebaseClient(nextConfig) {
+      firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG, ...nextConfig };
+
+      if (typeof unsubscribeBookings === "function") {
+        unsubscribeBookings();
+        unsubscribeBookings = null;
+      }
+      if (typeof unsubscribeAdminConfig === "function") {
+        unsubscribeAdminConfig();
+        unsubscribeAdminConfig = null;
+      }
+      if (app) {
+        try {
+          await deleteApp(app);
+        } catch (_) {
+          // Ignore cleanup error if already disposed
+        }
+      }
+
+      appInstanceCounter += 1;
+      app = initializeApp(firebaseConfig, `booking_app_${appInstanceCounter}`);
+      auth = getAuth(app);
+      db = getFirestore(app);
+      bookingsCollection = collection(db, "bookings");
+      adminConfigDocRef = doc(db, "settings", "adminConfig");
+
+      const projLabel = document.getElementById("active-firebase-project-label");
+      if (projLabel) {
+        projLabel.textContent = `Active Project: ${firebaseConfig.projectId}`;
+      }
+
+      // Ensure Anonymous Auth session if enabled in Firebase Console so
+      // `allow read, write: if request.auth != null;` rules also succeed.
+      signInAnonymously(auth).catch((err) => {
+        console.warn("Anonymous auth optional fallback:", err?.code || err?.message || err);
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        if (user && isUsingLocalFallback) {
+          startBookingsListener();
+        }
+      });
+
+      // Real-time listener on settings/adminConfig so passcode changes sync across devices
+      unsubscribeAdminConfig = onSnapshot(
+        adminConfigDocRef,
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            if (typeof data.passcode === "string" && data.passcode.trim().length > 0) {
+              currentAdminPasscode = data.passcode;
+              writeSavedPasscode(data.passcode);
+            }
+            if (typeof data.firebaseConfigPasscode === "string" && data.firebaseConfigPasscode.trim().length > 0) {
+              currentFirebaseConfigPasscode = data.firebaseConfigPasscode;
+              writeSavedFirebasePasscode(data.firebaseConfigPasscode);
+            }
+          }
+        },
+        (err) => {
+          console.warn("Admin passcode listener fallback:", err?.code || err?.message || err);
+        }
+      );
+
+      startBookingsListener();
+    }
 
     // =======================================================================
     // 2. APPLICATION STATE (DEFAULT = VIEWER MODE)
@@ -749,6 +1011,7 @@
     let isAdminMode = false; // Always starts in Viewer Mode on load
     let activeTab = "calendar"; // "calendar" | "bookings" | "all" | "admin"
     let currentAdminPasscode = readSavedPasscode();
+    let currentFirebaseConfigPasscode = readSavedFirebasePasscode();
     const nowDate = new Date();
     let activeYear = nowDate.getFullYear();
     let activeMonth = nowDate.getMonth(); // 0-indexed (0 = Jan, 11 = Dec)
@@ -813,27 +1076,50 @@
       }
     }
 
-    // Real-time listener on settings/adminConfig so passcode changes sync across devices
-    onSnapshot(
-      adminConfigDocRef,
-      (snap) => {
-        if (snap.exists()) {
-          const remotePw = snap.data()?.passcode;
-          if (typeof remotePw === "string" && remotePw.trim().length > 0) {
-            currentAdminPasscode = remotePw;
-            writeSavedPasscode(remotePw);
-          }
-        }
-      },
-      (err) => {
-        console.warn("Admin passcode listener fallback:", err?.code || err?.message || err);
+    function readSavedFirebasePasscode() {
+      try {
+        const stored = localStorage.getItem(LOCAL_FIREBASE_PW_KEY);
+        return stored && stored.trim() ? stored : DEFAULT_FIREBASE_CONFIG_PASSCODE;
+      } catch (_) {
+        return DEFAULT_FIREBASE_CONFIG_PASSCODE;
       }
-    );
+    }
+
+    function writeSavedFirebasePasscode(pw) {
+      try {
+        localStorage.setItem(LOCAL_FIREBASE_PW_KEY, pw);
+      } catch (_) {
+        // Ignore storage errors
+      }
+    }
 
     // =======================================================================
     // 3. REAL-TIME FIRESTORE LISTENER WITH GRACEFUL OFFLINE / RULES FALLBACK
     // =======================================================================
     bookingsList = readLocalCache();
+
+    function getBookingsForDate(ymd) {
+      return bookingsList
+        .filter((item) => {
+          if (!item || typeof item.date !== "string") return false;
+          if (!passesFilterChip(item)) return false;
+          const start = item.date;
+          const end = typeof item.endDate === "string" && item.endDate >= start ? item.endDate : start;
+          return ymd >= start && ymd <= end;
+        })
+        .sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+    }
+
+    function renderWorkspace() {
+      syncAdminControlsVisibility();
+      renderMonthGrid();
+      renderSelectedDatePanel();
+      renderAllBookingsTab();
+      if (searchTerm.trim() !== "") {
+        renderSearchMatches();
+      }
+      refreshLucideIcons();
+    }
 
     function startBookingsListener() {
       if (typeof unsubscribeBookings === "function") {
@@ -892,7 +1178,7 @@
       );
     }
 
-    startBookingsListener();
+    initFirebaseClient(firebaseConfig);
 
     window.addEventListener("online", () => {
       if (isUsingLocalFallback) startBookingsListener();
@@ -904,81 +1190,79 @@
       }
     });
 
-    function setSyncBadge(mode) {
-      const badge = document.getElementById("sync-badge");
-      if (mode === "LIVE") {
-        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Live`;
-      } else if (mode === "SYNCING") {
-        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"></span> Syncing`;
-      } else {
-        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Local Mode`;
-      }
-    }
-
     // =======================================================================
-    // 4. STRICT COLOR & STATUS ENGINE
-    // - PENDING (any type): ORANGE (#ea580c)
-    // - CONFIRMED + BAND: RED (#dc2626)
-    // - CONFIRMED + CULTURAL: BLUE (#2563eb)
+    // 4. COLOR RULE ENGINE & FILTER HELPERS
     // =======================================================================
     function getBookingColorSpec(booking) {
-      const status = (booking.status || "PENDING").toUpperCase();
-      const bookingType = (booking.bookingType || "CULTURAL").toUpperCase();
+      const status = String(booking?.status || "PENDING").toUpperCase();
+      const bookingType = String(booking?.bookingType || "CULTURAL").toUpperCase();
 
       if (status === "PENDING") {
         return {
-          hex: "#ea580c",
+          label: "PENDING (Orange)",
           pillClass: "bg-[#ea580c] text-white",
-          dotClass: "bg-[#ea580c]",
-          cardClass: "border-l-4 border-l-[#ea580c] border-orange-200 bg-orange-50/50",
-          badgeClass: "bg-orange-100 text-orange-900",
-          label: `${bookingType === "BAND" ? "Band" : "Cultural"} • Pending`
+          cardClass: "bg-orange-50/80 border-orange-200",
+          badgeClass: "bg-[#ea580c] text-white"
         };
       }
 
       if (bookingType === "BAND") {
         return {
-          hex: "#dc2626",
+          label: "CONFIRMED BAND (Red)",
           pillClass: "bg-[#dc2626] text-white",
-          dotClass: "bg-[#dc2626]",
-          cardClass: "border-l-4 border-l-[#dc2626] border-red-200 bg-red-50/40",
-          badgeClass: "bg-red-100 text-red-900",
-          label: "Band • Confirmed"
+          cardClass: "bg-red-50/80 border-red-200",
+          badgeClass: "bg-[#dc2626] text-white"
         };
       }
 
       return {
-        hex: "#2563eb",
+        label: "CONFIRMED CULTURAL (Blue)",
         pillClass: "bg-[#2563eb] text-white",
-        dotClass: "bg-[#2563eb]",
-        cardClass: "border-l-4 border-l-[#2563eb] border-blue-200 bg-blue-50/40",
-        badgeClass: "bg-blue-100 text-blue-900",
-        label: "Cultural • Confirmed"
+        cardClass: "bg-blue-50/80 border-blue-200",
+        badgeClass: "bg-[#2563eb] text-white"
       };
     }
 
     function passesFilterChip(booking) {
-      const status = (booking.status || "PENDING").toUpperCase();
-      const bookingType = (booking.bookingType || "CULTURAL").toUpperCase();
+      if (!booking) return false;
+      const status = String(booking.status || "PENDING").toUpperCase();
+      const bookingType = String(booking.bookingType || "CULTURAL").toUpperCase();
 
       if (currentFilter === "ALL") return true;
       if (currentFilter === "PENDING") return status === "PENDING";
-      if (currentFilter === "BAND") return status === "CONFIRMED" && bookingType === "BAND";
-      if (currentFilter === "CULTURAL") return status === "CONFIRMED" && bookingType === "CULTURAL";
+      if (currentFilter === "BAND") return bookingType === "BAND";
+      if (currentFilter === "CULTURAL") return bookingType === "CULTURAL";
       return true;
     }
 
-    // =======================================================================
-    // 5. ACCESS CONTROL (VIEWER MODE DEFAULT vs ADMIN MODE)
-    // =======================================================================
-    function switchTab(nextTab) {
-      if (nextTab === "admin" && !isAdminMode) {
-        nextTab = "calendar";
+    function setSyncBadge(state) {
+      const badge = document.getElementById("sync-badge");
+      if (!badge) return;
+
+      if (state === "LIVE") {
+        badge.className =
+          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Live`;
+      } else if (state === "OFFLINE") {
+        badge.className =
+          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>Local Mode`;
+      } else {
+        badge.className =
+          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"></span>Syncing`;
       }
-      activeTab = nextTab;
+    }
+
+    // =======================================================================
+    // 5. TAB SWITCHING & ADMIN / VIEWER MODE VISIBILITY
+    // =======================================================================
+    function switchTab(tabName) {
+      const validTabs = ["calendar", "bookings", "all", "admin"];
+      if (!validTabs.includes(tabName)) tabName = "calendar";
+      if (tabName === "admin" && !isAdminMode) tabName = "calendar";
+
+      activeTab = tabName;
 
       document.querySelectorAll(".app-tab-panel").forEach((panel) => {
         panel.classList.add("hidden");
@@ -988,9 +1272,16 @@
 
       document.querySelectorAll(".app-tab-btn").forEach((btn) => {
         const isCurrent = btn.getAttribute("data-tab") === activeTab;
+        if (btn.id === "tab-btn-admin" && !isAdminMode) {
+          btn.classList.add("hidden");
+          return;
+        }
+        if (btn.id === "tab-btn-admin") {
+          btn.classList.remove("hidden");
+        }
         btn.className = isCurrent
-          ? "app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition"
-          : `${btn.getAttribute("data-tab") === "admin" && isAdminMode ? "inline-flex" : btn.getAttribute("data-tab") === "admin" ? "hidden" : "inline-flex"} flex-1 sm:flex-initial items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition`;
+          ? `${btn.id === "tab-btn-admin" ? "" : "flex-1 sm:flex-initial "}inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition`
+          : `${btn.id === "tab-btn-admin" ? "" : "flex-1 sm:flex-initial "}inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition`;
       });
 
       refreshLucideIcons();
@@ -1002,93 +1293,90 @@
       });
     });
 
-    document.getElementById("quick-open-day-tab-btn").addEventListener("click", () => {
+    document.getElementById("quick-open-day-tab-btn")?.addEventListener("click", () => {
       switchTab("bookings");
+      renderWorkspace();
     });
 
-    document.getElementById("back-to-calendar-btn").addEventListener("click", () => {
+    document.getElementById("back-to-calendar-btn")?.addEventListener("click", () => {
       switchTab("calendar");
+      renderWorkspace();
     });
 
     function syncAdminControlsVisibility() {
       const headerNewBtn = document.getElementById("header-new-booking-btn");
-      const modeToggleBtn = document.getElementById("mode-toggle-btn");
-      const adminBanner = document.getElementById("admin-active-banner");
       const asideAddBtn = document.getElementById("aside-add-btn");
       const mobileFabBtn = document.getElementById("mobile-fab-btn");
+      const modeToggleBtn = document.getElementById("mode-toggle-btn");
+      const adminBanner = document.getElementById("admin-active-banner");
       const adminTabBtn = document.getElementById("tab-btn-admin");
 
       if (isAdminMode) {
-        headerNewBtn.classList.remove("hidden");
-        headerNewBtn.classList.add("inline-flex");
+        headerNewBtn?.classList.remove("hidden");
+        headerNewBtn?.classList.add("inline-flex");
 
-        asideAddBtn.classList.remove("hidden");
-        asideAddBtn.classList.add("inline-flex");
+        asideAddBtn?.classList.remove("hidden");
+        asideAddBtn?.classList.add("inline-flex");
 
-        mobileFabBtn.classList.remove("hidden");
-        mobileFabBtn.classList.add("inline-flex");
+        mobileFabBtn?.classList.remove("hidden");
+        mobileFabBtn?.classList.add("inline-flex");
 
-        adminTabBtn.classList.remove("hidden");
-        adminTabBtn.classList.add("inline-flex");
+        adminBanner?.classList.remove("hidden");
+        adminTabBtn?.classList.remove("hidden");
+        adminTabBtn?.classList.add("inline-flex");
 
-        adminBanner.classList.remove("hidden");
-
-        modeToggleBtn.className =
-          "inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-900 border border-slate-300 hover:bg-slate-200 active:scale-95 transition";
-        modeToggleBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span>Lock / Exit Admin</span>`;
+        if (modeToggleBtn) {
+          modeToggleBtn.className =
+            "inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition shadow-xs";
+          modeToggleBtn.innerHTML = `<i data-lucide="unlock" class="w-4 h-4"></i><span>Admin</span>`;
+        }
       } else {
-        // Strict Viewer Mode: no Add, Edit, Delete, Confirm, or Admin tab anywhere
-        headerNewBtn.classList.add("hidden");
-        headerNewBtn.classList.remove("inline-flex");
+        headerNewBtn?.classList.add("hidden");
+        headerNewBtn?.classList.remove("inline-flex");
 
-        asideAddBtn.classList.add("hidden");
-        asideAddBtn.classList.remove("inline-flex");
+        asideAddBtn?.classList.add("hidden");
+        asideAddBtn?.classList.remove("inline-flex");
 
-        mobileFabBtn.classList.add("hidden");
-        mobileFabBtn.classList.remove("inline-flex");
+        mobileFabBtn?.classList.add("hidden");
+        mobileFabBtn?.classList.remove("inline-flex");
 
-        adminTabBtn.classList.add("hidden");
-        adminTabBtn.classList.remove("inline-flex");
-
-        adminBanner.classList.add("hidden");
+        adminBanner?.classList.add("hidden");
+        adminTabBtn?.classList.add("hidden");
+        adminTabBtn?.classList.remove("inline-flex");
 
         if (activeTab === "admin") {
-          activeTab = "calendar";
+          switchTab("calendar");
         }
 
-        modeToggleBtn.className =
-          "inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-xs";
-        modeToggleBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span>Staff Login</span>`;
+        if (modeToggleBtn) {
+          modeToggleBtn.className =
+            "inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-xs";
+          modeToggleBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span>Staff Login</span>`;
+        }
       }
+    }
 
-      // Apply active tab panel visibility
-      document.querySelectorAll(".app-tab-panel").forEach((panel) => {
-        panel.classList.add("hidden");
-      });
-      const currentPanel = document.getElementById(`tab-panel-${activeTab}`);
-      if (currentPanel) currentPanel.classList.remove("hidden");
-
-      document.querySelectorAll(".app-tab-btn").forEach((btn) => {
-        const tabKey = btn.getAttribute("data-tab");
-        if (tabKey === "admin" && !isAdminMode) return;
-        const isCurrent = tabKey === activeTab;
-        btn.className = isCurrent
-          ? "app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition"
-          : "app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
-      });
+    function openPasswordModal() {
+      const modal = document.getElementById("password-modal");
+      const input = document.getElementById("passcode-input");
+      const errEl = document.getElementById("passcode-error");
+      if (input) {
+        input.value = "";
+        input.type = "password";
+      }
+      if (errEl) errEl.classList.add("hidden");
+      modal?.classList.remove("hidden");
+      setTimeout(() => input?.focus(), 60);
     }
 
     function exitAdminMode() {
       isAdminMode = false;
-      activeTab = "calendar";
-      closeModal("booking-editor-modal");
-      closeModal("delete-confirm-modal");
-      closeModal("change-passcode-modal");
+      switchTab("calendar");
       renderWorkspace();
-      showToast("Locked — Returned to Viewer Mode", "info");
+      showToast("Locked — back in Viewer Mode", "info");
     }
 
-    document.getElementById("mode-toggle-btn").addEventListener("click", () => {
+    document.getElementById("mode-toggle-btn")?.addEventListener("click", () => {
       if (isAdminMode) {
         exitAdminMode();
       } else {
@@ -1096,130 +1384,188 @@
       }
     });
 
-    document.getElementById("banner-exit-admin-btn").addEventListener("click", exitAdminMode);
+    document.getElementById("banner-exit-admin-btn")?.addEventListener("click", exitAdminMode);
 
-    function openChangePasscodeModal() {
-      if (!isAdminMode) return;
-      document.getElementById("current-passcode-input").value = "";
-      document.getElementById("new-passcode-input").value = "";
-      document.getElementById("confirm-passcode-input").value = "";
-      const errEl = document.getElementById("change-passcode-error");
-      errEl.classList.add("hidden");
-      errEl.textContent = "";
-      document.getElementById("change-passcode-modal").classList.remove("hidden");
-      setTimeout(() => document.getElementById("current-passcode-input").focus(), 60);
-    }
-
-    // Open Change Passcode Modal (Admin Mode only)
-    document.getElementById("banner-change-pw-btn").addEventListener("click", openChangePasscodeModal);
-    document.getElementById("admin-tab-change-pw-btn").addEventListener("click", openChangePasscodeModal);
-
-    // Password-only Staff Login Modal logic
-    function openPasswordModal() {
-      document.getElementById("passcode-input").value = "";
-      document.getElementById("passcode-error").classList.add("hidden");
-      document.getElementById("password-modal").classList.remove("hidden");
-      setTimeout(() => document.getElementById("passcode-input").focus(), 60);
-    }
-
-    document.getElementById("toggle-passcode-eye").addEventListener("click", () => {
+    document.getElementById("toggle-passcode-eye")?.addEventListener("click", () => {
       const input = document.getElementById("passcode-input");
+      if (!input) return;
       input.type = input.type === "password" ? "text" : "password";
     });
 
-    document.getElementById("passcode-form").addEventListener("submit", (e) => {
+    document.getElementById("passcode-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const entered = document.getElementById("passcode-input").value;
+      const input = document.getElementById("passcode-input");
+      const errEl = document.getElementById("passcode-error");
+      const entered = String(input?.value || "").trim();
+
       if (entered === currentAdminPasscode) {
         isAdminMode = true;
+        errEl?.classList.add("hidden");
         closeModal("password-modal");
         renderWorkspace();
         showToast("Admin Mode unlocked", "success");
       } else {
-        document.getElementById("passcode-error").classList.remove("hidden");
-        document.getElementById("passcode-input").select();
+        errEl?.classList.remove("hidden");
+        input?.select();
       }
     });
 
-    // Save updated Staff Passcode to Firestore (settings/adminConfig)
-    document.getElementById("change-passcode-form").addEventListener("submit", async (e) => {
+    // Change Passcodes Modal Handlers (Supports Staff PW & Separate Firebase Config PW)
+    function openChangePasscodeModal() {
+      if (!isAdminMode) return;
+      document.getElementById("change-passcode-form")?.reset();
+      const errEl = document.getElementById("change-passcode-error");
+      if (errEl) errEl.classList.add("hidden");
+      document.getElementById("change-passcode-modal")?.classList.remove("hidden");
+      setTimeout(() => document.getElementById("current-passcode-input")?.focus(), 60);
+    }
+
+    document.getElementById("banner-change-pw-btn")?.addEventListener("click", openChangePasscodeModal);
+    document.getElementById("admin-tab-change-pw-btn")?.addEventListener("click", openChangePasscodeModal);
+
+    document.getElementById("change-passcode-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!isAdminMode) return;
 
-      const currentPw = document.getElementById("current-passcode-input").value;
-      const newPw = document.getElementById("new-passcode-input").value.trim();
-      const confirmPw = document.getElementById("confirm-passcode-input").value.trim();
+      const targetType = document.getElementById("pw-target-select")?.value || "STAFF";
+      const currentPw = String(document.getElementById("current-passcode-input")?.value || "").trim();
+      const newPw = String(document.getElementById("new-passcode-input")?.value || "").trim();
+      const confirmPw = String(document.getElementById("confirm-passcode-input")?.value || "").trim();
       const errEl = document.getElementById("change-passcode-error");
       const saveBtn = document.getElementById("save-new-passcode-btn");
 
-      errEl.classList.add("hidden");
-      errEl.textContent = "";
+      const expectedCurrent =
+        targetType === "FIREBASE" ? currentFirebaseConfigPasscode : currentAdminPasscode;
 
-      if (currentPw !== currentAdminPasscode) {
-        errEl.textContent = "Current passcode is incorrect.";
+      const showPwError = (msg) => {
+        if (!errEl) return;
+        errEl.textContent = msg;
         errEl.classList.remove("hidden");
-        document.getElementById("current-passcode-input").select();
+      };
+
+      if (currentPw !== expectedCurrent) {
+        showPwError("Current passcode is incorrect.");
         return;
       }
-
       if (newPw.length < 3) {
-        errEl.textContent = "New passcode must be at least 3 characters.";
-        errEl.classList.remove("hidden");
+        showPwError("New passcode must be at least 3 characters.");
         return;
       }
-
       if (newPw !== confirmPw) {
-        errEl.textContent = "Passcodes do not match.";
-        errEl.classList.remove("hidden");
+        showPwError("New passcode and confirmation do not match.");
         return;
       }
 
-      saveBtn.disabled = true;
+      if (errEl) errEl.classList.add("hidden");
+      if (saveBtn) saveBtn.disabled = true;
+
+      const firestorePatch = { updatedAt: serverTimestamp() };
+      if (targetType === "FIREBASE") {
+        currentFirebaseConfigPasscode = newPw;
+        writeSavedFirebasePasscode(newPw);
+        firestorePatch.firebaseConfigPasscode = newPw;
+      } else {
+        currentAdminPasscode = newPw;
+        writeSavedPasscode(newPw);
+        firestorePatch.passcode = newPw;
+      }
+
       try {
-        await setDoc(
-          adminConfigDocRef,
-          { passcode: newPw, updatedAt: serverTimestamp() },
-          { merge: true }
+        await setDoc(adminConfigDocRef, firestorePatch, { merge: true });
+        closeModal("change-passcode-modal");
+        showToast(
+          targetType === "FIREBASE"
+            ? "Firebase config passcode updated"
+            : "Staff passcode updated & synced to Firebase",
+          "success"
         );
-        currentAdminPasscode = newPw;
-        writeSavedPasscode(newPw);
-        closeModal("change-passcode-modal");
-        showToast("Passcode updated in Firebase", "success");
       } catch (err) {
-        console.warn("Firestore passcode save fallback:", err?.code || err?.message || err);
-        currentAdminPasscode = newPw;
-        writeSavedPasscode(newPw);
+        console.warn("Passcode Firestore sync fallback:", err?.code || err?.message || err);
         closeModal("change-passcode-modal");
-        showToast("Passcode updated locally (Firestore write blocked or offline)", "error");
+        showToast("Updated locally (check Firestore rules for cloud sync)", "info");
       } finally {
-        saveBtn.disabled = false;
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    });
+
+    // Firebase Config Dedicated Password Gate + Editor Handlers
+    function requestFirebaseConfigAccess() {
+      if (!isAdminMode) return;
+      const modal = document.getElementById("firebase-auth-modal");
+      const input = document.getElementById("firebase-gate-passcode-input");
+      const errEl = document.getElementById("firebase-gate-error");
+      if (input) input.value = "";
+      if (errEl) errEl.classList.add("hidden");
+      modal?.classList.remove("hidden");
+      setTimeout(() => input?.focus(), 60);
+    }
+
+    function openFirebaseConfigModal() {
+      if (!isAdminMode) return;
+      const errEl = document.getElementById("firebase-config-error");
+      if (errEl) errEl.classList.add("hidden");
+      const textarea = document.getElementById("firebase-snippet-input");
+      if (textarea) {
+        textarea.value = JSON.stringify(firebaseConfig, null, 2);
+      }
+      document.getElementById("firebase-config-modal")?.classList.remove("hidden");
+      setTimeout(() => textarea?.focus(), 60);
+    }
+
+    document.getElementById("banner-firebase-cfg-btn")?.addEventListener("click", requestFirebaseConfigAccess);
+    document.getElementById("admin-tab-firebase-cfg-btn")?.addEventListener("click", requestFirebaseConfigAccess);
+
+    document.getElementById("firebase-auth-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isAdminMode) return;
+      const input = document.getElementById("firebase-gate-passcode-input");
+      const errEl = document.getElementById("firebase-gate-error");
+      const entered = String(input?.value || "").trim();
+
+      if (entered === currentFirebaseConfigPasscode) {
+        errEl?.classList.add("hidden");
+        closeModal("firebase-auth-modal");
+        openFirebaseConfigModal();
+      } else {
+        errEl?.classList.remove("hidden");
+        input?.select();
+      }
+    });
+
+    document.getElementById("reset-default-firebase-btn")?.addEventListener("click", async () => {
+      clearActiveFirebaseConfig();
+      closeModal("firebase-config-modal");
+      await initFirebaseClient(DEFAULT_FIREBASE_CONFIG);
+      renderWorkspace();
+      showToast(`Reset to default project (${DEFAULT_FIREBASE_CONFIG.projectId})`, "info");
+    });
+
+    document.getElementById("firebase-config-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdminMode) return;
+
+      const errEl = document.getElementById("firebase-config-error");
+      const rawInput = document.getElementById("firebase-snippet-input")?.value || "";
+
+      try {
+        const parsedCfg = parseFirebaseConfigInput(rawInput);
+        if (errEl) errEl.classList.add("hidden");
+        writeActiveFirebaseConfig(parsedCfg);
+        closeModal("firebase-config-modal");
+        await initFirebaseClient(parsedCfg);
+        renderWorkspace();
+        showToast(`Connected to Firebase project: ${parsedCfg.projectId}`, "success");
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = err?.message || "Invalid Firebase configuration.";
+          errEl.classList.remove("hidden");
+        }
       }
     });
 
     // =======================================================================
-    // 6. CALENDAR & DAY DETAIL RENDERING
+    // 6. CALENDAR GRID, SELECTED DATE DETAIL & SEARCH RENDERING
     // =======================================================================
-    function renderWorkspace() {
-      syncAdminControlsVisibility();
-      renderMonthGrid();
-      renderSelectedDatePanel();
-      renderAllBookingsTab();
-      if (searchTerm.trim() !== "") {
-        renderSearchMatches();
-      }
-      refreshLucideIcons();
-    }
-
-    function getBookingsForDate(ymd) {
-      return bookingsList.filter((item) => {
-        if (!item || typeof item.date !== "string") return false;
-        const start = item.date;
-        const end = typeof item.endDate === "string" && item.endDate >= start ? item.endDate : start;
-        const onDate = ymd >= start && ymd <= end;
-        return onDate && passesFilterChip(item);
-      });
-    }
-
     function renderMonthGrid() {
       const monthFormatter = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
       const monthHeading = document.getElementById("month-heading");
@@ -1703,7 +2049,11 @@
 
         await setDoc(
           adminConfigDocRef,
-          { passcode: currentAdminPasscode, updatedAt: serverTimestamp() },
+          {
+            passcode: currentAdminPasscode,
+            firebaseConfigPasscode: currentFirebaseConfigPasscode,
+            updatedAt: serverTimestamp()
+          },
           { merge: true }
         );
 
