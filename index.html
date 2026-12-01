@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Instrument &amp; Sound Booking Management</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts: Inter + Noto Sans Sinhala for crisp English & Sinhala Unicode display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Ensure both English and Sinhala Unicode render sharply across Android WebView, iOS & Desktop */
+    body {
+      font-family: 'Inter', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Clean thin scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    /* Hide horizontal scrollbar on filter pill strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Compact mobile-first calendar day cells to avoid excessive vertical scrolling */
+    .calendar-cell {
+      min-height: 62px;
+    }
+    @media (min-width: 640px) {
+      .calendar-cell {
+        min-height: 82px;
+      }
+    }
+    @media (min-width: 1024px) {
+      .calendar-cell {
+        min-height: 92px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-blue-100">
+
+  <!-- ===================================================================== -->
+  <!-- TOP STICKY NAVIGATION HEADER                                          -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 w-full bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+      <!-- App Identity & Sync Indicator (Left Corner) -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-xs">
+          <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
+              Sound &amp; Instrument Bookings
+            </h1>
+            <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"></span>
+              Syncing
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+            Band (Red) &bull; Cultural (Blue) &bull; Pending (Orange)
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Header Controls (Right Corner) -->
+      <div class="flex items-center gap-2 shrink-0 ml-auto">
+        <!-- Admin-only "+ New Booking" button (hidden by default in Viewer Mode) -->
+        <button id="header-new-booking-btn" type="button"
+          class="hidden items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition shadow-xs">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>New Booking</span>
+        </button>
+
+        <!-- Viewer Mode: "Staff Login" | Admin Mode: "Lock / Exit Admin" -->
+        <button id="mode-toggle-btn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-xs">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span>Staff Login</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile & Compact Tab Switcher Bar (Calendar | Day Bookings | Admin) -->
+    <nav aria-label="Primary Tabs" class="w-full px-4 sm:px-6 lg:px-8 pb-2.5 flex items-center gap-2">
+      <button id="tab-btn-calendar" type="button" data-tab="calendar"
+        class="app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">
+        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+        <span>Calendar</span>
+      </button>
+
+      <button id="tab-btn-bookings" type="button" data-tab="bookings"
+        class="app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+        <span>Day Bookings</span>
+        <span id="tab-day-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-800">0</span>
+      </button>
+
+      <button id="tab-btn-all" type="button" data-tab="all"
+        class="app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        <i data-lucide="table-properties" class="w-3.5 h-3.5"></i>
+        <span>All Bookings</span>
+        <span id="tab-all-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-800">0</span>
+      </button>
+
+      <button id="tab-btn-admin" type="button" data-tab="admin"
+        class="app-tab-btn hidden items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        <span>Admin</span>
+      </button>
+    </nav>
+
+    <!-- Admin Mode Active Banner (hidden in default Viewer Mode) -->
+    <div id="admin-active-banner" class="hidden bg-emerald-600 text-white px-4 sm:px-6 lg:px-8 py-1.5 text-xs">
+      <div class="w-full flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+          <span class="font-bold truncate">Admin Mode Active — Add, Confirm, Edit &amp; Delete enabled</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="banner-change-pw-btn" type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 font-bold text-white shrink-0 transition">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            <span>Change PW</span>
+          </button>
+          <button id="banner-exit-admin-btn" type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 font-bold text-white shrink-0 transition">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>Lock / Exit Admin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE (TAB-SWITCHED, NO LONG SCROLLING)                      -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-3 pb-24 max-w-4xl mx-auto">
+
+    <!-- TAB 1: CALENDAR VIEW -->
+    <section id="tab-panel-calendar" class="app-tab-panel space-y-3">
+      <!-- Compact Filter Strip -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-filter="ALL"
+          class="filter-chip px-3 py-1.5 rounded-xl text-xs font-bold transition border border-slate-900 bg-slate-900 text-white shrink-0 ring-2 ring-slate-900">
+          All
+        </button>
+        <button type="button" data-filter="PENDING"
+          class="filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-orange-200 bg-orange-50 text-orange-800 hover:bg-orange-100 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-[#ea580c]"></span>
+          Pending
+        </button>
+        <button type="button" data-filter="BAND"
+          class="filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-red-200 bg-red-50 text-red-800 hover:bg-red-100 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-[#dc2626]"></span>
+          Band
+        </button>
+        <button type="button" data-filter="CULTURAL"
+          class="filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-[#2563eb]"></span>
+          Cultural
+        </button>
+      </div>
+
+      <!-- Monthly Calendar Grid -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <!-- Month Navigation Header -->
+        <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between bg-white">
+          <div class="flex items-center gap-2">
+            <h2 id="month-heading" class="text-sm sm:text-base font-extrabold text-slate-900">December 2026</h2>
+            <button id="jump-today-btn" type="button"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition">
+              Today
+            </button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="prev-month-btn" type="button" aria-label="Previous Month"
+              class="p-1.5 rounded-xl text-slate-700 hover:bg-slate-100 active:scale-95 transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button id="next-month-btn" type="button" aria-label="Next Month"
+              class="p-1.5 rounded-xl text-slate-700 hover:bg-slate-100 active:scale-95 transition">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Weekday Columns -->
+        <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center">
+          <div class="py-1.5 text-[11px] font-bold text-red-600">Sun</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600">Mon</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600">Tue</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600">Wed</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600">Thu</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600">Fri</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600">Sat</div>
+        </div>
+
+        <!-- Dynamic Day Cells -->
+        <div id="calendar-days-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100 bg-white"></div>
+      </div>
+
+      <!-- Quick Bar to Jump to Selected Date's Bookings Tab -->
+      <button id="quick-open-day-tab-btn" type="button"
+        class="w-full py-2.5 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-between text-xs font-bold text-slate-800 shadow-2xs transition">
+        <span id="quick-selected-summary" class="truncate">Selected: Dec 1, 2026 (0 bookings)</span>
+        <span class="inline-flex items-center gap-1 text-slate-900 font-extrabold shrink-0 ml-2">
+          <span>View Day</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </span>
+      </button>
+    </section>
+
+    <!-- TAB 2: SELECTED DATE BOOKINGS & SEARCH -->
+    <section id="tab-panel-bookings" class="app-tab-panel hidden space-y-3">
+      <!-- Search Input (Sinhala Unicode + English) -->
+      <div class="relative w-full">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input id="search-input" type="text"
+          placeholder="Search name, unit, Hevisi 15, රංග කල..."
+          class="w-full pl-9 pr-8 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400 transition" />
+        <button id="clear-search-btn" type="button" title="Clear search"
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Search Results Card (Visible only while searching) -->
+      <div id="search-results-section" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-extrabold text-slate-900">
+            Search Matches (<span id="search-match-count">0</span>)
+          </h2>
+          <button id="close-search-btn" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-900">
+            Close
+          </button>
+        </div>
+        <div id="search-results-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Selected Date Full Detail Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Selected Date</span>
+            <h3 id="selected-date-heading" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+              Tuesday, Dec 1, 2026
+            </h3>
+            <p id="selected-date-count" class="text-xs text-slate-500">0 bookings</p>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="back-to-calendar-btn" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              <span>Calendar</span>
+            </button>
+
+            <!-- Admin-only Quick Add on Selected Date -->
+            <button id="aside-add-btn" type="button"
+              class="hidden items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Full Untruncated Booking Cards -->
+        <div id="selected-date-cards" class="mt-3 space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2.6: ALL BOOKINGS MASTER LIST (DATE / MONTH / YEAR + SET FILTERS + EDIT/REMOVE) -->
+    <section id="tab-panel-all" class="app-tab-panel hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Master List</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+              All Bookings (<span id="all-bookings-filtered-count">0</span>)
+            </h2>
+          </div>
+          <button id="all-reset-filters-btn" type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Reset Filters
+          </button>
+        </div>
+
+        <!-- Set / Type & Status Selector -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" data-all-set="ALL"
+            class="all-set-chip px-3 py-2 rounded-xl text-xs font-extrabold border border-slate-900 bg-slate-900 text-white transition">
+            All Sets
+          </button>
+          <button type="button" data-all-set="BAND"
+            class="all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-red-200 bg-red-50 text-red-900 hover:bg-red-100 transition">
+            <span class="w-2 h-2 rounded-full bg-[#dc2626]"></span>
+            <span>Beat Band Set</span>
+          </button>
+          <button type="button" data-all-set="CULTURAL"
+            class="all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100 transition">
+            <span class="w-2 h-2 rounded-full bg-[#2563eb]"></span>
+            <span>Cultural Set</span>
+          </button>
+          <button type="button" data-all-set="PENDING"
+            class="all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-orange-900 hover:bg-orange-100 transition">
+            <span class="w-2 h-2 rounded-full bg-[#ea580c]"></span>
+            <span>Pending Only</span>
+          </button>
+        </div>
+
+        <!-- Year, Month, Exact Date Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="all-filter-year" class="block text-[11px] font-bold text-slate-600 mb-1">Year</label>
+            <select id="all-filter-year"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/15">
+              <option value="ALL">All Years</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="all-filter-month" class="block text-[11px] font-bold text-slate-600 mb-1">Month</label>
+            <select id="all-filter-month"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/15">
+              <option value="ALL">All Months</option>
+              <option value="01">January</option>
+              <option value="02">February</option>
+              <option value="03">March</option>
+              <option value="04">April</option>
+              <option value="05">May</option>
+              <option value="06">June</option>
+              <option value="07">July</option>
+              <option value="08">August</option>
+              <option value="09">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="all-filter-date" class="block text-[11px] font-bold text-slate-600 mb-1">Specific Date</label>
+            <input id="all-filter-date" type="date"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/15" />
+          </div>
+        </div>
+
+        <!-- Master Bookings List -->
+        <div id="all-bookings-list" class="pt-1 space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ADMIN QUICK ACTIONS TAB (VISIBLE ONLY IN ADMIN MODE) -->
+    <section id="tab-panel-admin" class="app-tab-panel hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Staff Admin Controls</h2>
+            <p class="text-xs text-slate-500">Create bookings or update shared passcode</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button id="admin-tab-new-booking-btn" type="button"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm hover:bg-emerald-700 flex items-center justify-center gap-2 transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>Add New Booking</span>
+          </button>
+
+          <button id="admin-tab-change-pw-btn" type="button"
+            class="w-full py-3 px-4 rounded-xl bg-slate-900 text-white font-bold text-xs sm:text-sm hover:bg-slate-800 flex items-center justify-center gap-2 transition">
+            <i data-lucide="key-round" class="w-4 h-4"></i>
+            <span>Change Staff Passcode</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Action Button for Mobile Admin Mode -->
+  <button id="mobile-fab-btn" type="button"
+    class="hidden fixed bottom-5 right-5 z-30 items-center gap-2 px-4 py-3.5 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow-lg shadow-slate-900/25 hover:bg-slate-800 active:scale-95 transition">
+    <i data-lucide="plus" class="w-5 h-5"></i>
+    <span>New Booking</span>
+  </button>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-host" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: PASSWORD-ONLY STAFF LOGIN MODAL                              -->
+  <!-- ===================================================================== -->
+  <div id="password-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Staff Login</h3>
+            <p class="text-xs text-slate-500">Enter passcode to unlock Admin Mode</p>
+          </div>
+        </div>
+        <button type="button" data-dismiss="password-modal"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="passcode-form" class="space-y-4">
+        <div>
+          <label for="passcode-input" class="block text-xs font-bold text-slate-700 mb-1.5">Passcode</label>
+          <div class="relative">
+            <input id="passcode-input" type="password" required autocomplete="off"
+              placeholder="Enter staff passcode..."
+              class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-base tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+            <button id="toggle-passcode-eye" type="button" aria-label="Toggle passcode visibility"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="passcode-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+          Incorrect passcode. Please try again.
+        </p>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 active:scale-[0.99] transition shadow-xs">
+          Unlock Admin Mode
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ADD / EDIT BOOKING MODAL (ADMIN MODE ONLY)                    -->
+  <!-- ===================================================================== -->
+  <div id="booking-editor-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 id="editor-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">New Booking</h3>
+          <p class="text-xs text-slate-500">Status &amp; Booking Type automatically determine calendar color</p>
+        </div>
+        <button type="button" data-dismiss="booking-editor-modal"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="booking-editor-form" class="space-y-4">
+        <input type="hidden" id="editor-booking-id" />
+
+        <!-- Live Color Rule Preview -->
+        <div id="editor-color-preview" class="rounded-xl p-3 border flex items-center justify-between bg-orange-50 border-orange-200 text-orange-900 transition-colors">
+          <div class="flex items-center gap-2">
+            <span id="editor-color-dot" class="w-3.5 h-3.5 rounded-full bg-[#ea580c]"></span>
+            <span id="editor-color-label" class="text-xs font-extrabold">Color: ORANGE (Pending)</span>
+          </div>
+          <span class="text-[11px] font-semibold opacity-75">Live Rule</span>
+        </div>
+
+        <!-- Status Selector -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="status" value="PENDING" class="peer sr-only" checked />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-[#ea580c] peer-checked:bg-orange-50 transition flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#ea580c] shrink-0"></span>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">PENDING</div>
+                  <div class="text-[11px] text-slate-500">Always Orange</div>
+                </div>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="status" value="CONFIRMED" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-600 shrink-0"></span>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">CONFIRMED</div>
+                  <div class="text-[11px] text-slate-500">Red (Band) / Blue (Cultural)</div>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Booking Type Selector -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Booking Type</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="bookingType" value="BAND" class="peer sr-only" checked />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-[#dc2626] peer-checked:bg-red-50 transition flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#dc2626] shrink-0"></span>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">BAND</div>
+                  <div class="text-[11px] text-slate-500">Red when Confirmed</div>
+                </div>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="bookingType" value="CULTURAL" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-[#2563eb] peer-checked:bg-blue-50 transition flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-[#2563eb] shrink-0"></span>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">CULTURAL</div>
+                  <div class="text-[11px] text-slate-500">Blue when Confirmed</div>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Start Date & Optional Multi-Day End Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editor-date" class="block text-xs font-bold text-slate-700 mb-1">Start Date</label>
+            <input id="editor-date" type="date" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+          </div>
+          <div>
+            <label for="editor-end-date" class="block text-xs font-bold text-slate-700 mb-1">
+              End Date <span class="font-normal text-slate-400">(Multi-day optional)</span>
+            </label>
+            <input id="editor-end-date" type="date"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+          </div>
+        </div>
+
+        <!-- Title (Name, Rank/Unit, Count like "Hevisi 15") -->
+        <div>
+          <label for="editor-title" class="block text-xs font-bold text-slate-700 mb-1">
+            Title (Name, Rank/Unit, Count e.g. "Hevisi 15")
+          </label>
+          <input id="editor-title" type="text" required
+            placeholder="e.g., Sgt Perera - Hevisi 15 / රංග කල"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+        </div>
+
+        <!-- Optional Notes -->
+        <div>
+          <label for="editor-notes" class="block text-xs font-bold text-slate-700 mb-1">
+            Notes <span class="font-normal text-slate-400">(Optional)</span>
+          </label>
+          <textarea id="editor-notes" rows="2"
+            placeholder="Instruments, sound set, location, time, or contact notes..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900"></textarea>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" data-dismiss="booking-editor-modal"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+            Cancel
+          </button>
+          <button id="editor-save-btn" type="submit"
+            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 active:scale-95 transition shadow-xs">
+            Save Booking
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: DELETE CONFIRMATION MODAL (ADMIN MODE ONLY)                  -->
+  <!-- ===================================================================== -->
+  <div id="delete-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
+      <div class="w-10 h-10 rounded-full bg-red-100 text-[#dc2626] flex items-center justify-center mb-3">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-base font-extrabold text-slate-900">Delete Booking?</h3>
+      <p id="delete-target-label" class="text-xs text-slate-600 mt-1 break-words"></p>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button type="button" data-dismiss="delete-confirm-modal"
+          class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200">
+          Cancel
+        </button>
+        <button id="execute-delete-btn" type="button"
+          class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#dc2626] hover:bg-red-700">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: CHANGE STAFF PASSCODE MODAL (SAVES TO FIRESTORE)             -->
+  <!-- ===================================================================== -->
+  <div id="change-passcode-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="key-round" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Change Passcode</h3>
+            <p class="text-xs text-slate-500">Syncs new password via Firebase Firestore</p>
+          </div>
+        </div>
+        <button type="button" data-dismiss="change-passcode-modal"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="change-passcode-form" class="space-y-3.5">
+        <div>
+          <label for="current-passcode-input" class="block text-xs font-bold text-slate-700 mb-1">Current Passcode</label>
+          <input id="current-passcode-input" type="password" required autocomplete="current-password"
+            placeholder="Enter current staff passcode..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+        </div>
+
+        <div>
+          <label for="new-passcode-input" class="block text-xs font-bold text-slate-700 mb-1">New Passcode</label>
+          <input id="new-passcode-input" type="password" required minlength="3" autocomplete="new-password"
+            placeholder="Enter new staff passcode..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+        </div>
+
+        <div>
+          <label for="confirm-passcode-input" class="block text-xs font-bold text-slate-700 mb-1">Confirm New Passcode</label>
+          <input id="confirm-passcode-input" type="password" required minlength="3" autocomplete="new-password"
+            placeholder="Re-enter new passcode..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+        </div>
+
+        <p id="change-passcode-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-dismiss="change-passcode-modal"
+            class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200">
+            Cancel
+          </button>
+          <button id="save-new-passcode-btn" type="submit"
+            class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 active:scale-95 transition">
+            Save to Firebase
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE v10 MODULAR SDK + APPLICATION SCRIPT                         -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      setDoc,
+      onSnapshot,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =======================================================================
+    // 1. CONFIGURATION CONSTANTS
+    // =======================================================================
+    const DEFAULT_ADMIN_PASSCODE = "1234"; // Fallback passcode until changed & saved to Firestore
+    const LOCAL_PASSCODE_KEY = "instrument_sound_admin_passcode_v1";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAHktg-gMCtiaT_wvZ-GqJgL74MiHVg4KU",
+      authDomain: "test-81244.firebaseapp.com",
+      projectId: "test-81244",
+      storageBucket: "test-81244.firebasestorage.app",
+      messagingSenderId: "471004832942",
+      appId: "1:471004832942:web:d6be3f209fe49de4e4793f",
+      measurementId: "G-34FPXRDHB1"
+    };
+
+    // Initialize Firebase Modular SDK & Firestore collection references
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const bookingsCollection = collection(db, "bookings");
+    const adminConfigDocRef = doc(db, "settings", "adminConfig");
+
+    // =======================================================================
+    // 2. APPLICATION STATE (DEFAULT = VIEWER MODE)
+    // =======================================================================
+    const LOCAL_CACHE_KEY = "instrument_sound_bookings_cache_v1";
+    let isAdminMode = false; // Always starts in Viewer Mode on load
+    let activeTab = "calendar"; // "calendar" | "bookings" | "all" | "admin"
+    let currentAdminPasscode = readSavedPasscode();
+    const nowDate = new Date();
+    let activeYear = nowDate.getFullYear();
+    let activeMonth = nowDate.getMonth(); // 0-indexed (0 = Jan, 11 = Dec)
+    let selectedDate = toYMD(nowDate);
+    let currentFilter = "ALL"; // "ALL" | "PENDING" | "BAND" | "CULTURAL"
+    let allListSetFilter = "ALL"; // "ALL" | "BAND" | "CULTURAL" | "PENDING"
+    let allFilterYear = "ALL";
+    let allFilterMonth = "ALL";
+    let allFilterDate = "";
+    let searchTerm = "";
+    let bookingsList = [];
+    let isUsingLocalFallback = false;
+    let hasShownPermissionNotice = false;
+    let unsubscribeBookings = null;
+
+    function toYMD(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function refreshLucideIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    function readLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.warn("Local cache read error:", err);
+        return [];
+      }
+    }
+
+    function writeLocalCache(items) {
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(items));
+      } catch (err) {
+        console.warn("Local cache write error:", err);
+      }
+    }
+
+    function readSavedPasscode() {
+      try {
+        const stored = localStorage.getItem(LOCAL_PASSCODE_KEY);
+        return stored && stored.trim() ? stored : DEFAULT_ADMIN_PASSCODE;
+      } catch (_) {
+        return DEFAULT_ADMIN_PASSCODE;
+      }
+    }
+
+    function writeSavedPasscode(pw) {
+      try {
+        localStorage.setItem(LOCAL_PASSCODE_KEY, pw);
+      } catch (_) {
+        // Ignore storage errors
+      }
+    }
+
+    // Real-time listener on settings/adminConfig so passcode changes sync across devices
+    onSnapshot(
+      adminConfigDocRef,
+      (snap) => {
+        if (snap.exists()) {
+          const remotePw = snap.data()?.passcode;
+          if (typeof remotePw === "string" && remotePw.trim().length > 0) {
+            currentAdminPasscode = remotePw;
+            writeSavedPasscode(remotePw);
+          }
+        }
+      },
+      (err) => {
+        console.warn("Admin passcode listener fallback:", err?.code || err?.message || err);
+      }
+    );
+
+    // =======================================================================
+    // 3. REAL-TIME FIRESTORE LISTENER WITH GRACEFUL OFFLINE / RULES FALLBACK
+    // =======================================================================
+    bookingsList = readLocalCache();
+
+    function startBookingsListener() {
+      if (typeof unsubscribeBookings === "function") {
+        unsubscribeBookings();
+        unsubscribeBookings = null;
+      }
+
+      setSyncBadge("SYNCING");
+
+      unsubscribeBookings = onSnapshot(
+        bookingsCollection,
+        (snapshot) => {
+          isUsingLocalFallback = false;
+          hasShownPermissionNotice = false;
+          bookingsList = snapshot.docs.map((docSnap) => ({
+            id: docSnap.id,
+            ...docSnap.data()
+          }));
+          writeLocalCache(bookingsList);
+          setSyncBadge("LIVE");
+          renderWorkspace();
+        },
+        async (error) => {
+          console.warn("Firestore listener status:", error?.code || error?.message || error);
+          isUsingLocalFallback = true;
+          if (bookingsList.length === 0) {
+            bookingsList = readLocalCache();
+          }
+          setSyncBadge("OFFLINE");
+          renderWorkspace();
+
+          // If rules were just published in Firebase Console, try a one-shot fetch
+          if (error?.code === "permission-denied") {
+            try {
+              const snap = await getDocs(bookingsCollection);
+              isUsingLocalFallback = false;
+              hasShownPermissionNotice = false;
+              bookingsList = snap.docs.map((docSnap) => ({
+                id: docSnap.id,
+                ...docSnap.data()
+              }));
+              writeLocalCache(bookingsList);
+              setSyncBadge("LIVE");
+              renderWorkspace();
+              return;
+            } catch (_) {
+              // Still blocked by Firestore rules; keep local cache active silently
+            }
+
+            if (!hasShownPermissionNotice) {
+              hasShownPermissionNotice = true;
+              showToast("Publish Firestore rules for /bookings to enable live sync", "info");
+            }
+          }
+        }
+      );
+    }
+
+    startBookingsListener();
+
+    window.addEventListener("online", () => {
+      if (isUsingLocalFallback) startBookingsListener();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && isUsingLocalFallback) {
+        startBookingsListener();
+      }
+    });
+
+    function setSyncBadge(mode) {
+      const badge = document.getElementById("sync-badge");
+      if (mode === "LIVE") {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Live`;
+      } else if (mode === "SYNCING") {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"></span> Syncing`;
+      } else {
+        badge.className = "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Local Mode`;
+      }
+    }
+
+    // =======================================================================
+    // 4. STRICT COLOR & STATUS ENGINE
+    // - PENDING (any type): ORANGE (#ea580c)
+    // - CONFIRMED + BAND: RED (#dc2626)
+    // - CONFIRMED + CULTURAL: BLUE (#2563eb)
+    // =======================================================================
+    function getBookingColorSpec(booking) {
+      const status = (booking.status || "PENDING").toUpperCase();
+      const bookingType = (booking.bookingType || "CULTURAL").toUpperCase();
+
+      if (status === "PENDING") {
+        return {
+          hex: "#ea580c",
+          pillClass: "bg-[#ea580c] text-white",
+          dotClass: "bg-[#ea580c]",
+          cardClass: "border-l-4 border-l-[#ea580c] border-orange-200 bg-orange-50/50",
+          badgeClass: "bg-orange-100 text-orange-900",
+          label: `${bookingType === "BAND" ? "Band" : "Cultural"} • Pending`
+        };
+      }
+
+      if (bookingType === "BAND") {
+        return {
+          hex: "#dc2626",
+          pillClass: "bg-[#dc2626] text-white",
+          dotClass: "bg-[#dc2626]",
+          cardClass: "border-l-4 border-l-[#dc2626] border-red-200 bg-red-50/40",
+          badgeClass: "bg-red-100 text-red-900",
+          label: "Band • Confirmed"
+        };
+      }
+
+      return {
+        hex: "#2563eb",
+        pillClass: "bg-[#2563eb] text-white",
+        dotClass: "bg-[#2563eb]",
+        cardClass: "border-l-4 border-l-[#2563eb] border-blue-200 bg-blue-50/40",
+        badgeClass: "bg-blue-100 text-blue-900",
+        label: "Cultural • Confirmed"
+      };
+    }
+
+    function passesFilterChip(booking) {
+      const status = (booking.status || "PENDING").toUpperCase();
+      const bookingType = (booking.bookingType || "CULTURAL").toUpperCase();
+
+      if (currentFilter === "ALL") return true;
+      if (currentFilter === "PENDING") return status === "PENDING";
+      if (currentFilter === "BAND") return status === "CONFIRMED" && bookingType === "BAND";
+      if (currentFilter === "CULTURAL") return status === "CONFIRMED" && bookingType === "CULTURAL";
+      return true;
+    }
+
+    // =======================================================================
+    // 5. ACCESS CONTROL (VIEWER MODE DEFAULT vs ADMIN MODE)
+    // =======================================================================
+    function switchTab(nextTab) {
+      if (nextTab === "admin" && !isAdminMode) {
+        nextTab = "calendar";
+      }
+      activeTab = nextTab;
+
+      document.querySelectorAll(".app-tab-panel").forEach((panel) => {
+        panel.classList.add("hidden");
+      });
+      const activePanel = document.getElementById(`tab-panel-${activeTab}`);
+      if (activePanel) activePanel.classList.remove("hidden");
+
+      document.querySelectorAll(".app-tab-btn").forEach((btn) => {
+        const isCurrent = btn.getAttribute("data-tab") === activeTab;
+        btn.className = isCurrent
+          ? "app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition"
+          : `${btn.getAttribute("data-tab") === "admin" && isAdminMode ? "inline-flex" : btn.getAttribute("data-tab") === "admin" ? "hidden" : "inline-flex"} flex-1 sm:flex-initial items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition`;
+      });
+
+      refreshLucideIcons();
+    }
+
+    document.querySelectorAll(".app-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchTab(btn.getAttribute("data-tab"));
+      });
+    });
+
+    document.getElementById("quick-open-day-tab-btn").addEventListener("click", () => {
+      switchTab("bookings");
+    });
+
+    document.getElementById("back-to-calendar-btn").addEventListener("click", () => {
+      switchTab("calendar");
+    });
+
+    function syncAdminControlsVisibility() {
+      const headerNewBtn = document.getElementById("header-new-booking-btn");
+      const modeToggleBtn = document.getElementById("mode-toggle-btn");
+      const adminBanner = document.getElementById("admin-active-banner");
+      const asideAddBtn = document.getElementById("aside-add-btn");
+      const mobileFabBtn = document.getElementById("mobile-fab-btn");
+      const adminTabBtn = document.getElementById("tab-btn-admin");
+
+      if (isAdminMode) {
+        headerNewBtn.classList.remove("hidden");
+        headerNewBtn.classList.add("inline-flex");
+
+        asideAddBtn.classList.remove("hidden");
+        asideAddBtn.classList.add("inline-flex");
+
+        mobileFabBtn.classList.remove("hidden");
+        mobileFabBtn.classList.add("inline-flex");
+
+        adminTabBtn.classList.remove("hidden");
+        adminTabBtn.classList.add("inline-flex");
+
+        adminBanner.classList.remove("hidden");
+
+        modeToggleBtn.className =
+          "inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-900 border border-slate-300 hover:bg-slate-200 active:scale-95 transition";
+        modeToggleBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span>Lock / Exit Admin</span>`;
+      } else {
+        // Strict Viewer Mode: no Add, Edit, Delete, Confirm, or Admin tab anywhere
+        headerNewBtn.classList.add("hidden");
+        headerNewBtn.classList.remove("inline-flex");
+
+        asideAddBtn.classList.add("hidden");
+        asideAddBtn.classList.remove("inline-flex");
+
+        mobileFabBtn.classList.add("hidden");
+        mobileFabBtn.classList.remove("inline-flex");
+
+        adminTabBtn.classList.add("hidden");
+        adminTabBtn.classList.remove("inline-flex");
+
+        adminBanner.classList.add("hidden");
+
+        if (activeTab === "admin") {
+          activeTab = "calendar";
+        }
+
+        modeToggleBtn.className =
+          "inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-xs";
+        modeToggleBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span>Staff Login</span>`;
+      }
+
+      // Apply active tab panel visibility
+      document.querySelectorAll(".app-tab-panel").forEach((panel) => {
+        panel.classList.add("hidden");
+      });
+      const currentPanel = document.getElementById(`tab-panel-${activeTab}`);
+      if (currentPanel) currentPanel.classList.remove("hidden");
+
+      document.querySelectorAll(".app-tab-btn").forEach((btn) => {
+        const tabKey = btn.getAttribute("data-tab");
+        if (tabKey === "admin" && !isAdminMode) return;
+        const isCurrent = tabKey === activeTab;
+        btn.className = isCurrent
+          ? "app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition"
+          : "app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      });
+    }
+
+    function exitAdminMode() {
+      isAdminMode = false;
+      activeTab = "calendar";
+      closeModal("booking-editor-modal");
+      closeModal("delete-confirm-modal");
+      closeModal("change-passcode-modal");
+      renderWorkspace();
+      showToast("Locked — Returned to Viewer Mode", "info");
+    }
+
+    document.getElementById("mode-toggle-btn").addEventListener("click", () => {
+      if (isAdminMode) {
+        exitAdminMode();
+      } else {
+        openPasswordModal();
+      }
+    });
+
+    document.getElementById("banner-exit-admin-btn").addEventListener("click", exitAdminMode);
+
+    function openChangePasscodeModal() {
+      if (!isAdminMode) return;
+      document.getElementById("current-passcode-input").value = "";
+      document.getElementById("new-passcode-input").value = "";
+      document.getElementById("confirm-passcode-input").value = "";
+      const errEl = document.getElementById("change-passcode-error");
+      errEl.classList.add("hidden");
+      errEl.textContent = "";
+      document.getElementById("change-passcode-modal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("current-passcode-input").focus(), 60);
+    }
+
+    // Open Change Passcode Modal (Admin Mode only)
+    document.getElementById("banner-change-pw-btn").addEventListener("click", openChangePasscodeModal);
+    document.getElementById("admin-tab-change-pw-btn").addEventListener("click", openChangePasscodeModal);
+
+    // Password-only Staff Login Modal logic
+    function openPasswordModal() {
+      document.getElementById("passcode-input").value = "";
+      document.getElementById("passcode-error").classList.add("hidden");
+      document.getElementById("password-modal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("passcode-input").focus(), 60);
+    }
+
+    document.getElementById("toggle-passcode-eye").addEventListener("click", () => {
+      const input = document.getElementById("passcode-input");
+      input.type = input.type === "password" ? "text" : "password";
+    });
+
+    document.getElementById("passcode-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = document.getElementById("passcode-input").value;
+      if (entered === currentAdminPasscode) {
+        isAdminMode = true;
+        closeModal("password-modal");
+        renderWorkspace();
+        showToast("Admin Mode unlocked", "success");
+      } else {
+        document.getElementById("passcode-error").classList.remove("hidden");
+        document.getElementById("passcode-input").select();
+      }
+    });
+
+    // Save updated Staff Passcode to Firestore (settings/adminConfig)
+    document.getElementById("change-passcode-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdminMode) return;
+
+      const currentPw = document.getElementById("current-passcode-input").value;
+      const newPw = document.getElementById("new-passcode-input").value.trim();
+      const confirmPw = document.getElementById("confirm-passcode-input").value.trim();
+      const errEl = document.getElementById("change-passcode-error");
+      const saveBtn = document.getElementById("save-new-passcode-btn");
+
+      errEl.classList.add("hidden");
+      errEl.textContent = "";
+
+      if (currentPw !== currentAdminPasscode) {
+        errEl.textContent = "Current passcode is incorrect.";
+        errEl.classList.remove("hidden");
+        document.getElementById("current-passcode-input").select();
+        return;
+      }
+
+      if (newPw.length < 3) {
+        errEl.textContent = "New passcode must be at least 3 characters.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (newPw !== confirmPw) {
+        errEl.textContent = "Passcodes do not match.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      saveBtn.disabled = true;
+      try {
+        await setDoc(
+          adminConfigDocRef,
+          { passcode: newPw, updatedAt: serverTimestamp() },
+          { merge: true }
+        );
+        currentAdminPasscode = newPw;
+        writeSavedPasscode(newPw);
+        closeModal("change-passcode-modal");
+        showToast("Passcode updated in Firebase", "success");
+      } catch (err) {
+        console.warn("Firestore passcode save fallback:", err?.code || err?.message || err);
+        currentAdminPasscode = newPw;
+        writeSavedPasscode(newPw);
+        closeModal("change-passcode-modal");
+        showToast("Passcode updated locally (Firestore write blocked or offline)", "error");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    // =======================================================================
+    // 6. CALENDAR & DAY DETAIL RENDERING
+    // =======================================================================
+    function renderWorkspace() {
+      syncAdminControlsVisibility();
+      renderMonthGrid();
+      renderSelectedDatePanel();
+      renderAllBookingsTab();
+      if (searchTerm.trim() !== "") {
+        renderSearchMatches();
+      }
+      refreshLucideIcons();
+    }
+
+    function getBookingsForDate(ymd) {
+      return bookingsList.filter((item) => {
+        if (!item || typeof item.date !== "string") return false;
+        const start = item.date;
+        const end = typeof item.endDate === "string" && item.endDate >= start ? item.endDate : start;
+        const onDate = ymd >= start && ymd <= end;
+        return onDate && passesFilterChip(item);
+      });
+    }
+
+    function renderMonthGrid() {
+      const monthFormatter = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+      const monthHeading = document.getElementById("month-heading");
+      if (monthHeading) {
+        monthHeading.textContent = monthFormatter.format(new Date(activeYear, activeMonth, 1));
+      }
+
+      const gridEl = document.getElementById("calendar-days-grid");
+      if (!gridEl) return;
+
+      const firstDayOfMonth = new Date(activeYear, activeMonth, 1);
+      const startWeekday = firstDayOfMonth.getDay(); // 0 = Sun
+      const daysInMonth = new Date(activeYear, activeMonth + 1, 0).getDate();
+      const todayYmd = toYMD(new Date());
+
+      let cellsHtml = "";
+
+      // Leading empty slots before day 1
+      for (let i = 0; i < startWeekday; i++) {
+        cellsHtml += `<div class="calendar-cell bg-slate-50/60 p-1.5"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const ymd = `${activeYear}-${String(activeMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const dayBookings = getBookingsForDate(ymd);
+        const isSelected = ymd === selectedDate;
+        const isToday = ymd === todayYmd;
+
+        const dayBadgeClass = isSelected
+          ? "bg-slate-900 text-white"
+          : isToday
+            ? "bg-emerald-600 text-white"
+            : "text-slate-700";
+
+        const pillsHtml = dayBookings
+          .slice(0, 3)
+          .map((b) => {
+            const spec = getBookingColorSpec(b);
+            return `
+              <div class="${spec.pillClass} px-1.5 py-0.5 rounded text-[10px] font-bold truncate leading-tight" title="${escapeAttr(b.title || "")}">
+                ${escapeHtml(b.title || "(Untitled)")}
+              </div>
+            `;
+          })
+          .join("");
+
+        const extraCount = dayBookings.length - 3;
+        const extraHtml =
+          extraCount > 0
+            ? `<div class="text-[10px] font-extrabold text-slate-500 px-1">+${extraCount} more</div>`
+            : "";
+
+        cellsHtml += `
+          <button type="button" data-select-date="${ymd}"
+            class="calendar-cell w-full text-left p-1.5 flex flex-col gap-1 transition hover:bg-slate-50 ${isSelected ? "bg-slate-100/80 ring-2 ring-inset ring-slate-900" : ""}">
+            <div class="flex items-center justify-between w-full">
+              <span class="w-5 h-5 rounded-full text-[11px] font-extrabold flex items-center justify-center ${dayBadgeClass}">${day}</span>
+              ${dayBookings.length > 0 ? `<span class="text-[10px] font-bold text-slate-400">${dayBookings.length}</span>` : ""}
+            </div>
+            <div class="space-y-0.5 w-full min-w-0">
+              ${pillsHtml}
+              ${extraHtml}
+            </div>
+          </button>
+        `;
+      }
+
+      // Trailing empty slots to complete the final row cleanly
+      const totalSlots = startWeekday + daysInMonth;
+      const remainder = totalSlots % 7;
+      if (remainder !== 0) {
+        const trailing = 7 - remainder;
+        for (let i = 0; i < trailing; i++) {
+          cellsHtml += `<div class="calendar-cell bg-slate-50/60 p-1.5"></div>`;
+        }
+      }
+
+      gridEl.innerHTML = cellsHtml;
+
+      gridEl.querySelectorAll("button[data-select-date]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = btn.getAttribute("data-select-date");
+          if (!picked) return;
+          selectedDate = picked;
+          switchTab("bookings");
+          renderWorkspace();
+        });
+      });
+    }
+
+    function renderSelectedDatePanel() {
+      const [yStr, mStr, dStr] = (selectedDate || toYMD(new Date())).split("-");
+      const dateObj = new Date(Number(yStr), Number(mStr) - 1, Number(dStr));
+      const fullFormatter = new Intl.DateTimeFormat("en-US", {
+        weekday: "long",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+      const shortFormatter = new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+
+      const items = getBookingsForDate(selectedDate);
+
+      const headingEl = document.getElementById("selected-date-heading");
+      const countEl = document.getElementById("selected-date-count");
+      const tabBadgeEl = document.getElementById("tab-day-badge");
+      const quickSummaryEl = document.getElementById("quick-selected-summary");
+      const cardsEl = document.getElementById("selected-date-cards");
+
+      if (headingEl) headingEl.textContent = fullFormatter.format(dateObj);
+      if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? "booking" : "bookings"}`;
+      if (tabBadgeEl) tabBadgeEl.textContent = String(items.length);
+      if (quickSummaryEl) {
+        quickSummaryEl.textContent = `Selected: ${shortFormatter.format(dateObj)} (${items.length} ${items.length === 1 ? "booking" : "bookings"})`;
+      }
+
+      if (!cardsEl) return;
+
+      if (items.length === 0) {
+        cardsEl.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-200 p-6 text-center">
+            <p class="text-xs sm:text-sm font-bold text-slate-500">No bookings on this date</p>
+            <p class="text-[11px] text-slate-400 mt-1">Switch filter chips or select another date on the calendar</p>
+          </div>
+        `;
+        return;
+      }
+
+      cardsEl.innerHTML = items
+        .map((b) => {
+          const spec = getBookingColorSpec(b);
+          const isPending = (b.status || "PENDING").toUpperCase() === "PENDING";
+          const dateRangeLabel =
+            b.endDate && b.endDate !== b.date ? `${b.date} &rarr; ${b.endDate}` : b.date || "";
+
+          // Admin-only controls (never rendered in default Viewer Mode)
+          const adminActionsHtml = isAdminMode
+            ? `
+              <div class="flex flex-wrap items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-200/70">
+                ${
+                  isPending
+                    ? `<button type="button" data-confirm-id="${escapeAttr(b.id)}"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                        <span>Confirm</span>
+                      </button>`
+                    : ""
+                }
+                <button type="button" data-edit-id="${escapeAttr(b.id)}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>Edit</span>
+                </button>
+                <button type="button" data-delete-id="${escapeAttr(b.id)}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-[#dc2626] border border-red-200 hover:bg-red-100 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Delete</span>
+                </button>
+              </div>
+            `
+            : "";
+
+          return `
+            <div class="rounded-xl border p-3.5 ${spec.cardClass}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${spec.badgeClass}">${escapeHtml(spec.label)}</span>
+                <span class="text-[11px] font-semibold text-slate-500">${dateRangeLabel}</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 mt-1.5 break-words">${escapeHtml(b.title || "(Untitled)")}</h4>
+              ${b.notes ? `<p class="text-xs text-slate-600 mt-1 whitespace-pre-line break-words">${escapeHtml(b.notes)}</p>` : ""}
+              ${adminActionsHtml}
+            </div>
+          `;
+        })
+        .join("");
+
+      if (isAdminMode) {
+        cardsEl.querySelectorAll("button[data-confirm-id]").forEach((btn) => {
+          btn.addEventListener("click", () => confirmBookingById(btn.getAttribute("data-confirm-id")));
+        });
+        cardsEl.querySelectorAll("button[data-edit-id]").forEach((btn) => {
+          btn.addEventListener("click", () => openBookingEditor(btn.getAttribute("data-edit-id")));
+        });
+        cardsEl.querySelectorAll("button[data-delete-id]").forEach((btn) => {
+          btn.addEventListener("click", () => openDeleteModal(btn.getAttribute("data-delete-id")));
+        });
+      }
+    }
+
+    function renderSearchMatches() {
+      const q = searchTerm.trim().toLowerCase();
+      const sectionEl = document.getElementById("search-results-section");
+      const countEl = document.getElementById("search-match-count");
+      const gridEl = document.getElementById("search-results-grid");
+      if (!sectionEl || !countEl || !gridEl) return;
+
+      const matches = bookingsList.filter((item) => {
+        if (!passesFilterChip(item)) return false;
+        const hay = `${item.title || ""} ${item.notes || ""} ${item.date || ""} ${item.bookingType || ""} ${item.status || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      countEl.textContent = String(matches.length);
+      sectionEl.classList.remove("hidden");
+
+      if (matches.length === 0) {
+        gridEl.innerHTML = `<p class="text-xs text-slate-400 py-2 col-span-full">No matching bookings found.</p>`;
+        return;
+      }
+
+      gridEl.innerHTML = matches
+        .slice(0, 20)
+        .map((b) => {
+          const spec = getBookingColorSpec(b);
+          return `
+            <button type="button" data-search-date="${escapeAttr(b.date || "")}"
+              class="w-full text-left p-2.5 rounded-xl border hover:shadow-2xs transition ${spec.cardClass}">
+              <div class="flex items-center justify-between gap-2 text-[10px] font-extrabold">
+                <span class="px-1.5 py-0.5 rounded ${spec.badgeClass}">${escapeHtml(spec.label)}</span>
+                <span class="text-slate-500">${escapeHtml(b.date || "")}</span>
+              </div>
+              <div class="text-xs font-extrabold text-slate-900 mt-1 truncate">${escapeHtml(b.title || "(Untitled)")}</div>
+            </button>
+          `;
+        })
+        .join("");
+
+      gridEl.querySelectorAll("button[data-search-date]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ymd = btn.getAttribute("data-search-date");
+          if (!ymd) return;
+          selectedDate = ymd;
+          const [y, m] = ymd.split("-");
+          if (y && m) {
+            activeYear = Number(y);
+            activeMonth = Number(m) - 1;
+          }
+          renderWorkspace();
+        });
+      });
+    }
+
+    // =======================================================================
+    // 7. BOOKING ADD / EDIT / CONFIRM / DELETE (ADMIN MODE ONLY)
+    // =======================================================================
+    let pendingDeleteId = null;
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) el.classList.add("hidden");
+    }
+
+    document.querySelectorAll("button[data-dismiss]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        closeModal(btn.getAttribute("data-dismiss"));
+      });
+    });
+
+    function syncEditorColorPreview() {
+      const status = document.querySelector('input[name="status"]:checked')?.value || "PENDING";
+      const bookingType = document.querySelector('input[name="bookingType"]:checked')?.value || "BAND";
+
+      const previewBox = document.getElementById("editor-color-preview");
+      const dot = document.getElementById("editor-color-dot");
+      const label = document.getElementById("editor-color-label");
+
+      if (status === "PENDING") {
+        previewBox.className = "rounded-xl p-3 border flex items-center justify-between bg-orange-50 border-orange-200 text-orange-900 transition-colors";
+        dot.className = "w-3.5 h-3.5 rounded-full bg-[#ea580c]";
+        label.textContent = "Color: ORANGE (Pending)";
+      } else if (bookingType === "BAND") {
+        previewBox.className = "rounded-xl p-3 border flex items-center justify-between bg-red-50 border-red-200 text-red-900 transition-colors";
+        dot.className = "w-3.5 h-3.5 rounded-full bg-[#dc2626]";
+        label.textContent = "Color: RED (Confirmed Band)";
+      } else {
+        previewBox.className = "rounded-xl p-3 border flex items-center justify-between bg-blue-50 border-blue-200 text-blue-900 transition-colors";
+        dot.className = "w-3.5 h-3.5 rounded-full bg-[#2563eb]";
+        label.textContent = "Color: BLUE (Confirmed Cultural)";
+      }
+    }
+
+    document.querySelectorAll('input[name="status"], input[name="bookingType"]').forEach((radio) => {
+      radio.addEventListener("change", syncEditorColorPreview);
+    });
+
+    function openBookingEditor(existingId = null) {
+      if (!isAdminMode) return;
+
+      const form = document.getElementById("booking-editor-form");
+      form.reset();
+
+      const idInput = document.getElementById("editor-booking-id");
+      const modalTitle = document.getElementById("editor-modal-title");
+      const dateInput = document.getElementById("editor-date");
+      const endDateInput = document.getElementById("editor-end-date");
+      const titleInput = document.getElementById("editor-title");
+      const notesInput = document.getElementById("editor-notes");
+
+      if (existingId) {
+        const found = bookingsList.find((b) => b.id === existingId);
+        if (!found) return;
+        modalTitle.textContent = "Edit Booking";
+        idInput.value = found.id;
+        dateInput.value = found.date || selectedDate;
+        endDateInput.value = found.endDate || "";
+        titleInput.value = found.title || "";
+        notesInput.value = found.notes || "";
+
+        const statusVal = (found.status || "PENDING").toUpperCase();
+        const typeVal = (found.bookingType || "BAND").toUpperCase();
+        const statusRadio = document.querySelector(`input[name="status"][value="${statusVal}"]`);
+        const typeRadio = document.querySelector(`input[name="bookingType"][value="${typeVal}"]`);
+        if (statusRadio) statusRadio.checked = true;
+        if (typeRadio) typeRadio.checked = true;
+      } else {
+        modalTitle.textContent = "New Booking";
+        idInput.value = "";
+        dateInput.value = selectedDate;
+        endDateInput.value = "";
+        titleInput.value = "";
+        notesInput.value = "";
+        const pendingRadio = document.querySelector('input[name="status"][value="PENDING"]');
+        const bandRadio = document.querySelector('input[name="bookingType"][value="BAND"]');
+        if (pendingRadio) pendingRadio.checked = true;
+        if (bandRadio) bandRadio.checked = true;
+      }
+
+      syncEditorColorPreview();
+      document.getElementById("booking-editor-modal").classList.remove("hidden");
+      setTimeout(() => titleInput.focus(), 60);
+    }
+
+    document.getElementById("header-new-booking-btn").addEventListener("click", () => openBookingEditor(null));
+    document.getElementById("aside-add-btn").addEventListener("click", () => openBookingEditor(null));
+    document.getElementById("mobile-fab-btn").addEventListener("click", () => openBookingEditor(null));
+    document.getElementById("admin-tab-new-booking-btn").addEventListener("click", () => openBookingEditor(null));
+
+    document.getElementById("booking-editor-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdminMode) return;
+
+      const saveBtn = document.getElementById("editor-save-btn");
+      const existingId = document.getElementById("editor-booking-id").value.trim();
+      const status = document.querySelector('input[name="status"]:checked')?.value || "PENDING";
+      const bookingType = document.querySelector('input[name="bookingType"]:checked')?.value || "BAND";
+      const date = document.getElementById("editor-date").value;
+      const endDateRaw = document.getElementById("editor-end-date").value;
+      const title = document.getElementById("editor-title").value.trim();
+      const notes = document.getElementById("editor-notes").value.trim();
+
+      if (!date || !title) return;
+
+      const endDate = endDateRaw && endDateRaw >= date ? endDateRaw : "";
+      const payload = {
+        status,
+        bookingType,
+        date,
+        endDate,
+        title,
+        notes,
+        updatedAt: serverTimestamp()
+      };
+
+      saveBtn.disabled = true;
+      try {
+        if (existingId) {
+          await updateDoc(doc(db, "bookings", existingId), payload);
+          showToast("Booking updated", "success");
+        } else {
+          await addDoc(bookingsCollection, {
+            ...payload,
+            createdAt: serverTimestamp()
+          });
+          showToast("Booking saved", "success");
+        }
+        selectedDate = date;
+        const [yStr, mStr] = date.split("-");
+        if (yStr && mStr) {
+          activeYear = Number(yStr);
+          activeMonth = Number(mStr) - 1;
+        }
+        closeModal("booking-editor-modal");
+      } catch (err) {
+        console.warn("Firestore save fallback:", err?.code || err?.message || err);
+        const localId = existingId || `local_${Date.now()}`;
+        const localRecord = { id: localId, status, bookingType, date, endDate, title, notes };
+        if (existingId) {
+          bookingsList = bookingsList.map((item) => (item.id === existingId ? { ...item, ...localRecord } : item));
+        } else {
+          bookingsList = [...bookingsList, localRecord];
+        }
+        writeLocalCache(bookingsList);
+        selectedDate = date;
+        closeModal("booking-editor-modal");
+        renderWorkspace();
+        showToast("Saved locally (Firestore write blocked or offline)", "error");
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    async function confirmBookingById(bookingId) {
+      if (!isAdminMode || !bookingId) return;
+      try {
+        await updateDoc(doc(db, "bookings", bookingId), {
+          status: "CONFIRMED",
+          updatedAt: serverTimestamp()
+        });
+        showToast("Booking confirmed", "success");
+      } catch (err) {
+        console.warn("Firestore confirm fallback:", err?.code || err?.message || err);
+        bookingsList = bookingsList.map((item) =>
+          item.id === bookingId ? { ...item, status: "CONFIRMED" } : item
+        );
+        writeLocalCache(bookingsList);
+        renderWorkspace();
+        showToast("Confirmed locally (Firestore write blocked or offline)", "error");
+      }
+    }
+
+    function openDeleteModal(bookingId) {
+      if (!isAdminMode || !bookingId) return;
+      const found = bookingsList.find((b) => b.id === bookingId);
+      if (!found) return;
+      pendingDeleteId = bookingId;
+      document.getElementById("delete-target-label").textContent =
+        `${found.date || ""} — ${found.title || "(Untitled)"}`;
+      document.getElementById("delete-confirm-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("execute-delete-btn").addEventListener("click", async () => {
+      if (!isAdminMode || !pendingDeleteId) return;
+      const targetId = pendingDeleteId;
+      pendingDeleteId = null;
+
+      try {
+        await deleteDoc(doc(db, "bookings", targetId));
+        closeModal("delete-confirm-modal");
+        showToast("Booking deleted", "success");
+      } catch (err) {
+        console.warn("Firestore delete fallback:", err?.code || err?.message || err);
+        bookingsList = bookingsList.filter((item) => item.id !== targetId);
+        writeLocalCache(bookingsList);
+        closeModal("delete-confirm-modal");
+        renderWorkspace();
+        showToast("Deleted locally (Firestore write blocked or offline)", "error");
+      }
+    });
+
+    // =======================================================================
+    // 8. NAVIGATION, FILTERS, SEARCH & HELPERS
+    // =======================================================================
+    function syncAllSetChipStyles() {
+      document.querySelectorAll(".all-set-chip").forEach((chip) => {
+        const key = chip.getAttribute("data-all-set");
+        const isActive = key === allListSetFilter;
+        if (key === "ALL") {
+          chip.className = isActive
+            ? "all-set-chip px-3 py-2 rounded-xl text-xs font-extrabold border border-slate-900 bg-slate-900 text-white ring-2 ring-slate-900 transition"
+            : "all-set-chip px-3 py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 transition";
+        } else if (key === "BAND") {
+          chip.className = isActive
+            ? "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-[#dc2626] bg-[#dc2626] text-white ring-2 ring-slate-900 transition"
+            : "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-red-200 bg-red-50 text-red-900 hover:bg-red-100 transition";
+        } else if (key === "CULTURAL") {
+          chip.className = isActive
+            ? "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-[#2563eb] bg-[#2563eb] text-white ring-2 ring-slate-900 transition"
+            : "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100 transition";
+        } else if (key === "PENDING") {
+          chip.className = isActive
+            ? "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-[#ea580c] bg-[#ea580c] text-white ring-2 ring-slate-900 transition"
+            : "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-orange-900 hover:bg-orange-100 transition";
+        }
+      });
+    }
+
+    function populateYearFilterOptions() {
+      const yearSelect = document.getElementById("all-filter-year");
+      if (!yearSelect) return;
+
+      const yearsSet = new Set([String(new Date().getFullYear()), String(activeYear)]);
+      bookingsList.forEach((b) => {
+        if (typeof b.date === "string" && b.date.length >= 4) {
+          yearsSet.add(b.date.slice(0, 4));
+        }
+        if (typeof b.endDate === "string" && b.endDate.length >= 4) {
+          yearsSet.add(b.endDate.slice(0, 4));
+        }
+      });
+
+      const sortedYears = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+      const previousVal = allFilterYear;
+      yearSelect.innerHTML =
+        `<option value="ALL">All Years</option>` +
+        sortedYears.map((yr) => `<option value="${escapeAttr(yr)}">${escapeHtml(yr)}</option>`).join("");
+
+      if (previousVal === "ALL" || sortedYears.includes(previousVal)) {
+        yearSelect.value = previousVal;
+      } else {
+        allFilterYear = "ALL";
+        yearSelect.value = "ALL";
+      }
+    }
+
+    function renderAllBookingsTab() {
+      populateYearFilterOptions();
+      syncAllSetChipStyles();
+
+      const tabAllBadge = document.getElementById("tab-all-badge");
+      if (tabAllBadge) tabAllBadge.textContent = String(bookingsList.length);
+
+      const monthSelect = document.getElementById("all-filter-month");
+      const dateInput = document.getElementById("all-filter-date");
+      if (monthSelect && monthSelect.value !== allFilterMonth) {
+        monthSelect.value = allFilterMonth;
+      }
+      if (dateInput && dateInput.value !== allFilterDate) {
+        dateInput.value = allFilterDate;
+      }
+
+      const filtered = bookingsList
+        .filter((b) => {
+          if (!b || typeof b.date !== "string") return false;
+          const status = (b.status || "PENDING").toUpperCase();
+          const bookingType = (b.bookingType || "CULTURAL").toUpperCase();
+
+          if (allListSetFilter === "BAND" && bookingType !== "BAND") return false;
+          if (allListSetFilter === "CULTURAL" && bookingType !== "CULTURAL") return false;
+          if (allListSetFilter === "PENDING" && status !== "PENDING") return false;
+
+          const start = b.date;
+          const end = typeof b.endDate === "string" && b.endDate >= start ? b.endDate : start;
+
+          if (allFilterDate) {
+            if (!(allFilterDate >= start && allFilterDate <= end)) return false;
+          } else {
+            if (allFilterYear !== "ALL") {
+              const startYr = start.slice(0, 4);
+              const endYr = end.slice(0, 4);
+              if (allFilterYear < startYr || allFilterYear > endYr) return false;
+            }
+            if (allFilterMonth !== "ALL") {
+              const startMo = start.slice(5, 7);
+              const endMo = end.slice(5, 7);
+              const matchesMonth =
+                startMo === allFilterMonth ||
+                endMo === allFilterMonth ||
+                (allFilterYear !== "ALL" &&
+                  `${allFilterYear}-${allFilterMonth}` >= start.slice(0, 7) &&
+                  `${allFilterYear}-${allFilterMonth}` <= end.slice(0, 7));
+              if (!matchesMonth) return false;
+            }
+          }
+
+          return true;
+        })
+        .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")));
+
+      const countEl = document.getElementById("all-bookings-filtered-count");
+      const listEl = document.getElementById("all-bookings-list");
+      if (countEl) countEl.textContent = String(filtered.length);
+      if (!listEl) return;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-200 p-6 text-center">
+            <p class="text-xs sm:text-sm font-bold text-slate-500">No bookings match these filters</p>
+            <p class="text-[11px] text-slate-400 mt-1">Change Date, Month, Year, or Set filter</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((b) => {
+          const spec = getBookingColorSpec(b);
+          const isPending = (b.status || "PENDING").toUpperCase() === "PENDING";
+          const dateRangeLabel =
+            b.endDate && b.endDate !== b.date ? `${b.date} &rarr; ${b.endDate}` : b.date || "";
+
+          const adminActionsHtml = isAdminMode
+            ? `
+              <div class="flex flex-wrap items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-200/70">
+                ${
+                  isPending
+                    ? `<button type="button" data-all-confirm-id="${escapeAttr(b.id)}"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                        <span>Confirm</span>
+                      </button>`
+                    : ""
+                }
+                <button type="button" data-all-edit-id="${escapeAttr(b.id)}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>Edit</span>
+                </button>
+                <button type="button" data-all-remove-id="${escapeAttr(b.id)}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-[#dc2626] border border-red-200 hover:bg-red-100 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Remove</span>
+                </button>
+              </div>
+            `
+            : "";
+
+          return `
+            <div class="rounded-xl border p-3.5 ${spec.cardClass}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${spec.badgeClass}">${escapeHtml(spec.label)}</span>
+                <span class="text-[11px] font-bold text-slate-600">${dateRangeLabel}</span>
+              </div>
+              <h4 class="text-sm font-extrabold text-slate-900 mt-1.5 break-words">${escapeHtml(b.title || "(Untitled)")}</h4>
+              ${b.notes ? `<p class="text-xs text-slate-600 mt-1 whitespace-pre-line break-words">${escapeHtml(b.notes)}</p>` : ""}
+              ${adminActionsHtml}
+            </div>
+          `;
+        })
+        .join("");
+
+      if (isAdminMode) {
+        listEl.querySelectorAll("button[data-all-confirm-id]").forEach((btn) => {
+          btn.addEventListener("click", () => confirmBookingById(btn.getAttribute("data-all-confirm-id")));
+        });
+        listEl.querySelectorAll("button[data-all-edit-id]").forEach((btn) => {
+          btn.addEventListener("click", () => openBookingEditor(btn.getAttribute("data-all-edit-id")));
+        });
+        listEl.querySelectorAll("button[data-all-remove-id]").forEach((btn) => {
+          btn.addEventListener("click", () => openDeleteModal(btn.getAttribute("data-all-remove-id")));
+        });
+      }
+    }
+
+    document.querySelectorAll(".all-set-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        allListSetFilter = chip.getAttribute("data-all-set") || "ALL";
+        renderAllBookingsTab();
+        refreshLucideIcons();
+      });
+    });
+
+    document.getElementById("all-filter-year").addEventListener("change", (e) => {
+      allFilterYear = e.target.value;
+      renderAllBookingsTab();
+      refreshLucideIcons();
+    });
+
+    document.getElementById("all-filter-month").addEventListener("change", (e) => {
+      allFilterMonth = e.target.value;
+      renderAllBookingsTab();
+      refreshLucideIcons();
+    });
+
+    document.getElementById("all-filter-date").addEventListener("change", (e) => {
+      allFilterDate = e.target.value;
+      renderAllBookingsTab();
+      refreshLucideIcons();
+    });
+
+    document.getElementById("all-reset-filters-btn").addEventListener("click", () => {
+      allListSetFilter = "ALL";
+      allFilterYear = "ALL";
+      allFilterMonth = "ALL";
+      allFilterDate = "";
+      document.getElementById("all-filter-date").value = "";
+      renderAllBookingsTab();
+      refreshLucideIcons();
+    });
+
+    function shiftMonth(delta) {
+      const next = new Date(activeYear, activeMonth + delta, 1);
+      activeYear = next.getFullYear();
+      activeMonth = next.getMonth();
+      renderWorkspace();
+    }
+
+    document.getElementById("prev-month-btn")?.addEventListener("click", () => shiftMonth(-1));
+    document.getElementById("next-month-btn")?.addEventListener("click", () => shiftMonth(1));
+    document.getElementById("monthly-prev-btn")?.addEventListener("click", () => shiftMonth(-1));
+    document.getElementById("monthly-next-btn")?.addEventListener("click", () => shiftMonth(1));
+
+    document.getElementById("jump-today-btn")?.addEventListener("click", () => {
+      const today = new Date();
+      activeYear = today.getFullYear();
+      activeMonth = today.getMonth();
+      selectedDate = toYMD(today);
+      renderWorkspace();
+    });
+
+    function syncFilterChipStyles() {
+      document.querySelectorAll(".filter-chip").forEach((chip) => {
+        const key = chip.getAttribute("data-filter");
+        const active = key === currentFilter;
+        if (key === "ALL") {
+          chip.className = active
+            ? "filter-chip px-3 py-1.5 rounded-xl text-xs font-bold transition border border-slate-900 bg-slate-900 text-white shrink-0 ring-2 ring-slate-900"
+            : "filter-chip px-3 py-1.5 rounded-xl text-xs font-bold transition border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 shrink-0";
+        } else if (key === "PENDING") {
+          chip.className = active
+            ? "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-[#ea580c] bg-[#ea580c] text-white shrink-0 ring-2 ring-slate-900"
+            : "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-orange-200 bg-orange-50 text-orange-800 hover:bg-orange-100 shrink-0";
+        } else if (key === "BAND") {
+          chip.className = active
+            ? "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-[#dc2626] bg-[#dc2626] text-white shrink-0 ring-2 ring-slate-900"
+            : "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-red-200 bg-red-50 text-red-800 hover:bg-red-100 shrink-0";
+        } else if (key === "CULTURAL") {
+          chip.className = active
+            ? "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-[#2563eb] bg-[#2563eb] text-white shrink-0 ring-2 ring-slate-900"
+            : "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 shrink-0";
+        }
+      });
+    }
+
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        currentFilter = chip.getAttribute("data-filter") || "ALL";
+        syncFilterChipStyles();
+        renderWorkspace();
+      });
+    });
+
+    const searchInput = document.getElementById("search-input");
+    const clearSearchBtn = document.getElementById("clear-search-btn");
+    const closeSearchBtn = document.getElementById("close-search-btn");
+    const searchResultsSection = document.getElementById("search-results-section");
+
+    searchInput.addEventListener("input", () => {
+      searchTerm = searchInput.value;
+      if (searchTerm.trim() !== "") {
+        clearSearchBtn.classList.remove("hidden");
+        renderSearchMatches();
+      } else {
+        clearSearchBtn.classList.add("hidden");
+        searchResultsSection.classList.add("hidden");
+      }
+    });
+
+    function clearSearch() {
+      searchTerm = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      searchResultsSection.classList.add("hidden");
+    }
+
+    clearSearchBtn.addEventListener("click", clearSearch);
+    closeSearchBtn.addEventListener("click", clearSearch);
+
+    function showToast(message, variant = "info") {
+      const host = document.getElementById("toast-host");
+      if (!host) return;
+
+      const styleMap = {
+        success: "bg-emerald-700 text-white",
+        error: "bg-[#dc2626] text-white",
+        info: "bg-slate-900 text-white"
+      };
+
+      const toast = document.createElement("div");
+      toast.className = `${styleMap[variant] || styleMap.info} px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg pointer-events-auto transition-opacity duration-200`;
+      toast.textContent = message;
+      host.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 220);
+      }, 2600);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value);
+    }
+
+    // Initial render
+    syncFilterChipStyles();
+    renderWorkspace();
+  </script>
+</body>
+</html>
