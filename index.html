@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Instrument &amp; Sound Booking Management</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b132b'/%3E%3Crect x='17' y='12' width='30' height='26' rx='5' fill='%23f59e0b'/%3E%3Crect x='22' y='8' width='4' height='8' rx='2' fill='%23fbbf24'/%3E%3Crect x='38' y='8' width='4' height='8' rx='2' fill='%23fbbf24'/%3E%3Cpath d='M5 42h7l3-7 4 14 4-11 3 4h6' stroke='%23fbbf24' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M34 42h6l3-7 4 14 4-11 3 4h5' stroke='%23fbbf24' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cellipse cx='32' cy='42' rx='14' ry='9' fill='%23dc2626' stroke='%23fbbf24' stroke-width='2'/%3E%3Cellipse cx='20' cy='42' rx='4' ry='7.5' fill='%23fef3c7' stroke='%23d97706' stroke-width='1.5'/%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -17,6 +18,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <style>
+    /* Lock horizontal width with clip so vertical scrolling and sticky header stay intact */
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
     /* Ensure both English and Sinhala Unicode render sharply across Android WebView, iOS & Desktop */
     body {
       font-family: 'Inter', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -49,6 +56,8 @@
     /* Compact mobile-first calendar day cells to avoid excessive vertical scrolling */
     .calendar-cell {
       min-height: 62px;
+      min-width: 0;
+      overflow: hidden;
     }
     @media (min-width: 640px) {
       .calendar-cell {
@@ -67,15 +76,36 @@
   <!-- ===================================================================== -->
   <!-- TOP STICKY NAVIGATION HEADER                                          -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-30 w-full bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-    <div class="w-full px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 w-full max-w-full overflow-x-clip bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="w-full px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
       <!-- App Identity & Sync Indicator (Left Corner) -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-xs">
-          <i data-lucide="calendar-days" class="w-5 h-5"></i>
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+        <div class="w-9 h-9 rounded-xl bg-[#0b132b] text-amber-400 flex items-center justify-center shrink-0 shadow-xs overflow-hidden ring-1 ring-slate-900/10" aria-hidden="true">
+          <svg viewBox="0 0 64 64" class="w-9 h-9 block" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="16" fill="#0b132b" />
+            <!-- Calendar Badge -->
+            <rect x="17" y="11" width="30" height="25" rx="5" fill="#f59e0b" />
+            <path d="M17 19h30" stroke="#0b132b" stroke-width="2" />
+            <rect x="22" y="7.5" width="4" height="7" rx="2" fill="#fcd34d" />
+            <rect x="38" y="7.5" width="4" height="7" rx="2" fill="#fcd34d" />
+            <g fill="#0b132b" opacity="0.85">
+              <rect x="22" y="23" width="4" height="3.5" rx="1" />
+              <rect x="30" y="23" width="4" height="3.5" rx="1" />
+              <rect x="38" y="23" width="4" height="3.5" rx="1" />
+              <rect x="22" y="29" width="4" height="3.5" rx="1" />
+              <rect x="30" y="29" width="4" height="3.5" rx="1" />
+            </g>
+            <!-- Left & Right Audio Waves -->
+            <path d="M4 42h6.5l2.5-7 3.5 14 3.5-10.5 2.5 3.5H25" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M39 42h2.5l2.5-7 3.5 14 3.5-10.5 2.5 3.5H60" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Traditional Drum -->
+            <ellipse cx="32" cy="42" rx="13.5" ry="9" fill="#dc2626" stroke="#fbbf24" stroke-width="2" />
+            <path d="M25 34.5c2 5 2 10 0 15M39 34.5c2 5 2 10 0 15" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round" />
+            <ellipse cx="20.5" cy="42" rx="3.8" ry="7.2" fill="#fef3c7" stroke="#d97706" stroke-width="1.6" />
+          </svg>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
               Sound &amp; Instrument Bookings
             </h1>
@@ -91,17 +121,25 @@
       </div>
 
       <!-- Right Header Controls (Right Corner) -->
-      <div class="flex items-center gap-2 shrink-0 ml-auto">
-        <!-- Admin-only "+ New Booking" button (hidden by default in Viewer Mode) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Upcoming Events Notification Settings Button -->
+        <button id="notifications-btn" type="button" aria-label="Upcoming event reminders"
+          class="relative inline-flex items-center justify-center p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="notifications-tomorrow-badge"
+            class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-orange-600 text-white text-[10px] font-extrabold leading-4 text-center">0</span>
+        </button>
+
+        <!-- Admin-only "+ New Booking" button (tablet/desktop; mobile uses bottom-right FAB) -->
         <button id="header-new-booking-btn" type="button"
           class="hidden items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition shadow-xs">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>New Booking</span>
         </button>
 
-        <!-- Viewer Mode: "Staff Login" | Admin Mode: "Lock / Exit Admin" -->
+        <!-- Viewer Mode: "Staff Login" | Admin Mode: "Admin" -->
         <button id="mode-toggle-btn" type="button"
-          class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-xs">
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-xs">
           <i data-lucide="lock" class="w-4 h-4"></i>
           <span>Staff Login</span>
         </button>
@@ -109,56 +147,53 @@
     </div>
 
     <!-- Mobile & Compact Tab Switcher Bar (Calendar | Day Bookings | All Bookings | Admin) -->
-    <nav aria-label="Primary Tabs" class="w-full px-4 sm:px-6 lg:px-8 pb-2.5 flex items-center gap-2">
+    <nav aria-label="Primary Tabs" class="w-full px-3 sm:px-6 lg:px-8 pb-2.5 flex items-center gap-1.5 sm:gap-2">
       <button id="tab-btn-calendar" type="button" data-tab="calendar"
-        class="app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition">
-        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+        class="app-tab-btn flex-1 sm:flex-initial min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white transition">
+        <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i>
         <span>Calendar</span>
       </button>
 
       <button id="tab-btn-bookings" type="button" data-tab="bookings"
-        class="app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-        <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
-        <span>Day Bookings</span>
-        <span id="tab-day-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-800">0</span>
+        class="app-tab-btn flex-1 sm:flex-initial min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        <i data-lucide="list-checks" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>Day<span class="hidden sm:inline"> Bookings</span></span>
+        <span id="tab-day-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-800 shrink-0">0</span>
       </button>
 
       <button id="tab-btn-all" type="button" data-tab="all"
-        class="app-tab-btn flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-        <i data-lucide="table-properties" class="w-3.5 h-3.5"></i>
-        <span>All Bookings</span>
-        <span id="tab-all-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-800">0</span>
+        class="app-tab-btn flex-1 sm:flex-initial min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        <i data-lucide="table-properties" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>All<span class="hidden sm:inline"> Bookings</span></span>
+        <span id="tab-all-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-800 shrink-0">0</span>
       </button>
 
       <button id="tab-btn-admin" type="button" data-tab="admin"
-        class="app-tab-btn hidden items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        class="app-tab-btn hidden flex-1 sm:flex-initial min-w-0 items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
         <span>Admin</span>
       </button>
     </nav>
 
     <!-- Admin Mode Active Banner (hidden in default Viewer Mode) -->
-    <div id="admin-active-banner" class="hidden bg-emerald-600 text-white px-4 sm:px-6 lg:px-8 py-1.5 text-xs">
-      <div class="w-full flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
+    <div id="admin-active-banner" class="hidden bg-emerald-600 text-white px-3 sm:px-6 lg:px-8 py-1.5 text-xs">
+      <div class="w-full flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 min-w-0 flex-1">
           <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
-          <span class="font-bold truncate">Admin Mode Active — Add, Confirm, Edit &amp; Delete enabled</span>
+          <span class="font-bold truncate sm:hidden">Admin Mode Active</span>
+          <span class="font-bold truncate hidden sm:inline">Admin Mode Active — Add, Confirm, Edit &amp; Delete enabled</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="banner-change-pw-btn" type="button"
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 font-bold text-white shrink-0 transition">
+            class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 font-bold text-white shrink-0 transition">
             <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
             <span>Change PW</span>
-          </button>
-          <button id="banner-firebase-cfg-btn" type="button"
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 font-bold text-white shrink-0 transition">
-            <i data-lucide="database" class="w-3.5 h-3.5"></i>
-            <span>Firebase</span>
           </button>
           <button id="banner-exit-admin-btn" type="button"
             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 font-bold text-white shrink-0 transition">
             <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-            <span>Lock / Exit Admin</span>
+            <span class="sm:hidden">Lock</span>
+            <span class="hidden sm:inline">Lock / Exit Admin</span>
           </button>
         </div>
       </div>
@@ -168,7 +203,7 @@
   <!-- ===================================================================== -->
   <!-- MAIN WORKSPACE (TAB-SWITCHED, NO LONG SCROLLING)                      -->
   <!-- ===================================================================== -->
-  <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-3 pb-24 max-w-4xl mx-auto">
+  <main class="flex-1 w-full px-3 sm:px-6 lg:px-8 py-3 pb-24 max-w-4xl mx-auto overflow-x-clip">
 
     <!-- TAB 1: CALENDAR VIEW -->
     <section id="tab-panel-calendar" class="app-tab-panel space-y-3">
@@ -409,12 +444,6 @@
             <i data-lucide="key-round" class="w-4 h-4"></i>
             <span>Change Staff Passcode</span>
           </button>
-
-          <button id="admin-tab-firebase-cfg-btn" type="button"
-            class="sm:col-span-2 w-full py-3 px-4 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 font-bold text-xs sm:text-sm hover:bg-blue-100 flex items-center justify-center gap-2 transition">
-            <i data-lucide="database" class="w-4 h-4"></i>
-            <span>Firebase Config (Separate PW Required)</span>
-          </button>
         </div>
       </div>
     </section>
@@ -497,21 +526,21 @@
       <form id="booking-editor-form" class="space-y-4">
         <input type="hidden" id="editor-booking-id" />
 
-        <!-- Live Color Rule Preview -->
-        <div id="editor-color-preview" class="rounded-xl p-3 border flex items-center justify-between bg-orange-50 border-orange-200 text-orange-900 transition-colors">
+        <!-- Live Color Rule Preview (Defaults to CONFIRMED BAND -> Red) -->
+        <div id="editor-color-preview" class="rounded-xl p-3 border flex items-center justify-between bg-red-50 border-red-200 text-red-900 transition-colors">
           <div class="flex items-center gap-2">
-            <span id="editor-color-dot" class="w-3.5 h-3.5 rounded-full bg-[#ea580c]"></span>
-            <span id="editor-color-label" class="text-xs font-extrabold">Color: ORANGE (Pending)</span>
+            <span id="editor-color-dot" class="w-3.5 h-3.5 rounded-full bg-[#dc2626]"></span>
+            <span id="editor-color-label" class="text-xs font-extrabold">Color: RED (Confirmed Band)</span>
           </div>
           <span class="text-[11px] font-semibold opacity-75">Live Rule</span>
         </div>
 
-        <!-- Status Selector -->
+        <!-- Status Selector (CONFIRMED selected by default) -->
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
           <div class="grid grid-cols-2 gap-2.5">
             <label class="cursor-pointer">
-              <input type="radio" name="status" value="PENDING" class="peer sr-only" checked />
+              <input type="radio" name="status" value="PENDING" class="peer sr-only" />
               <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-[#ea580c] peer-checked:bg-orange-50 transition flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full bg-[#ea580c] shrink-0"></span>
                 <div>
@@ -522,7 +551,7 @@
             </label>
 
             <label class="cursor-pointer">
-              <input type="radio" name="status" value="CONFIRMED" class="peer sr-only" />
+              <input type="radio" name="status" value="CONFIRMED" class="peer sr-only" checked />
               <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full bg-emerald-600 shrink-0"></span>
                 <div>
@@ -637,7 +666,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: CHANGE PASSCODES MODAL (STAFF PW + FIREBASE PW)              -->
+  <!-- MODAL 4: CHANGE STAFF PASSCODE MODAL                                  -->
   <!-- ===================================================================== -->
   <div id="change-passcode-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
@@ -647,8 +676,8 @@
             <i data-lucide="key-round" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Change Passcodes</h3>
-            <p class="text-xs text-slate-500">Update Staff PW or Firebase Config PW</p>
+            <h3 class="text-base font-extrabold text-slate-900">Change Staff Passcode</h3>
+            <p class="text-xs text-slate-500">Update shared Admin Mode passcode</p>
           </div>
         </div>
         <button type="button" data-dismiss="change-passcode-modal"
@@ -658,15 +687,6 @@
       </div>
 
       <form id="change-passcode-form" class="space-y-3.5">
-        <div>
-          <label for="pw-target-select" class="block text-xs font-bold text-slate-700 mb-1">Which Passcode to Change?</label>
-          <select id="pw-target-select"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900">
-            <option value="STAFF">Staff Admin Passcode</option>
-            <option value="FIREBASE">Firebase Config Passcode (API Key)</option>
-          </select>
-        </div>
-
         <div>
           <label for="current-passcode-input" class="block text-xs font-bold text-slate-700 mb-1">Current Passcode</label>
           <input id="current-passcode-input" type="password" required autocomplete="current-password"
@@ -705,108 +725,78 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 5A: FIREBASE CONFIG DEDICATED PASSWORD GATE MODAL              -->
+  <!-- MODAL 5: UPCOMING EVENT REMINDERS (TOMORROW'S BOOKINGS)               -->
   <!-- ===================================================================== -->
-  <div id="firebase-auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200">
+  <div id="notifications-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="shield-lock" class="w-5 h-5"></i>
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="bell-ring" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Firebase Config Passcode</h3>
-            <p class="text-xs text-slate-500">Separate password required to edit API key</p>
+            <h3 class="text-base font-extrabold text-slate-900">Tomorrow's Event Alerts</h3>
+            <p class="text-xs text-slate-500">Daily reminder for upcoming bookings</p>
           </div>
         </div>
-        <button type="button" data-dismiss="firebase-auth-modal"
+        <button type="button" data-dismiss="notifications-modal"
           class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <form id="firebase-auth-form" class="space-y-4">
-        <div>
-          <label for="firebase-gate-passcode-input" class="block text-xs font-bold text-slate-700 mb-1.5">
-            Firebase Config Password
-          </label>
-          <input id="firebase-gate-passcode-input" type="password" required autocomplete="off"
-            placeholder="Enter Firebase config password..."
-            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" />
-        </div>
-
-        <p id="firebase-gate-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
-          Incorrect Firebase config passcode.
-        </p>
-
-        <button type="submit"
-          class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-sm hover:bg-blue-700 active:scale-[0.99] transition shadow-xs">
-          Unlock Firebase Settings
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 5B: IN-APP FIREBASE API KEY / PROJECT SWITCHER MODAL            -->
-  <!-- ===================================================================== -->
-  <div id="firebase-config-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
-            <i data-lucide="database" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-extrabold text-slate-900">Firebase API &amp; Project Config</h3>
-            <p id="active-firebase-project-label" class="text-xs text-slate-500">Active Project: test-81244</p>
-          </div>
-        </div>
-        <button type="button" data-dismiss="firebase-config-modal"
-          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
+      <div id="notifications-permission-banner" class="hidden mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-amber-900">Allow Android notification permission to receive alerts.</span>
+        <button id="notifications-allow-btn" type="button"
+          class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-extrabold shrink-0 hover:bg-amber-700 transition">
+          Allow
         </button>
       </div>
 
-      <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3.5">
-        Paste your <code class="font-bold">firebaseConfig</code> block (with <code class="font-bold">apiKey</code>, <code class="font-bold">projectId</code>, etc.) or JSON from Firebase Console. Saves directly on this device without rebuilding the Android app.
-      </p>
+      <div id="notifications-exact-banner" class="hidden mb-3 rounded-xl border border-blue-200 bg-blue-50 p-3 flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-blue-900">Allow "Alarms &amp; reminders" so Android 14+ delivers alerts on time.</span>
+        <button id="notifications-exact-btn" type="button"
+          class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-extrabold shrink-0 hover:bg-blue-700 transition">
+          Allow
+        </button>
+      </div>
 
-      <form id="firebase-config-form" class="space-y-3">
+      <form id="notifications-form" class="space-y-4">
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+          <div>
+            <div class="text-xs font-extrabold text-slate-900">Daily Reminder for Tomorrow</div>
+            <div class="text-[11px] text-slate-500">Notifies when tomorrow has bookings</div>
+          </div>
+          <input id="notifications-enabled-input" type="checkbox" class="w-4 h-4 accent-slate-900" checked />
+        </label>
+
         <div>
-          <label for="firebase-snippet-input" class="block text-xs font-bold text-slate-700 mb-1">
-            Paste Firebase Config Snippet or JSON
+          <label for="notifications-time-input" class="block text-xs font-bold text-slate-700 mb-1">
+            Daily Reminder Time (Evening Before)
           </label>
-          <textarea id="firebase-snippet-input" rows="7" spellcheck="false"
-            placeholder='const firebaseConfig = {
-  apiKey: "...",
-  authDomain: "your-app.firebaseapp.com",
-  projectId: "your-app",
-  storageBucket: "your-app.firebasestorage.app",
-  messagingSenderId: "...",
-  appId: "..."
-};'
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"></textarea>
+          <input id="notifications-time-input" type="time" value="19:00"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
         </div>
 
-        <p id="firebase-config-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-800">Events Tomorrow</span>
+            <span id="notifications-tomorrow-date" class="text-[11px] font-bold text-slate-500"></span>
+          </div>
+          <div id="notifications-tomorrow-list" class="space-y-1.5 text-xs text-slate-600"></div>
+        </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <button id="reset-default-firebase-btn" type="button"
-            class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
-            Reset Default
+          <button id="notifications-test-btn" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 transition">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Test Notification</span>
           </button>
 
-          <div class="flex items-center gap-2">
-            <button type="button" data-dismiss="firebase-config-modal"
-              class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
-              Cancel
-            </button>
-            <button type="submit"
-              class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition">
-              Save &amp; Connect
-            </button>
-          </div>
+          <button type="submit"
+            class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition">
+            Save Reminder
+          </button>
         </div>
       </form>
     </div>
@@ -816,7 +806,7 @@
   <!-- FIREBASE v10 MODULAR SDK + APPLICATION SCRIPT                         -->
   <!-- ===================================================================== -->
   <script type="module">
-    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
       signInAnonymously,
@@ -836,15 +826,12 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // =======================================================================
-    // 1. CONFIGURATION CONSTANTS & DYNAMIC FIREBASE INITIALIZER
+    // 1. CONFIGURATION CONSTANTS & FIREBASE CLIENT
     // =======================================================================
     const DEFAULT_ADMIN_PASSCODE = "1234"; // Fallback staff passcode until changed & saved to Firestore
-    const DEFAULT_FIREBASE_CONFIG_PASSCODE = "9999"; // Separate fallback password for Firebase API key edits
     const LOCAL_PASSCODE_KEY = "instrument_sound_admin_passcode_v1";
-    const LOCAL_FIREBASE_PW_KEY = "instrument_sound_firebase_pw_v1";
-    const LOCAL_FIREBASE_CFG_KEY = "instrument_sound_firebase_config_v1";
 
-    const DEFAULT_FIREBASE_CONFIG = {
+    const firebaseConfig = {
       apiKey: "AIzaSyAHktg-gMCtiaT_wvZ-GqJgL74MiHVg4KU",
       authDomain: "test-81244.firebaseapp.com",
       projectId: "test-81244",
@@ -854,120 +841,13 @@
       measurementId: "G-34FPXRDHB1"
     };
 
-    function readActiveFirebaseConfig() {
-      try {
-        const raw = localStorage.getItem(LOCAL_FIREBASE_CFG_KEY);
-        if (!raw) return { ...DEFAULT_FIREBASE_CONFIG };
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.apiKey === "string" && typeof parsed.projectId === "string") {
-          return { ...DEFAULT_FIREBASE_CONFIG, ...parsed };
-        }
-      } catch (err) {
-        console.warn("Saved Firebase config read error:", err);
-      }
-      return { ...DEFAULT_FIREBASE_CONFIG };
-    }
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const bookingsCollection = collection(db, "bookings");
+    const adminConfigDocRef = doc(db, "settings", "adminConfig");
 
-    function writeActiveFirebaseConfig(cfg) {
-      try {
-        localStorage.setItem(LOCAL_FIREBASE_CFG_KEY, JSON.stringify(cfg));
-      } catch (err) {
-        console.warn("Saved Firebase config write error:", err);
-      }
-    }
-
-    function clearActiveFirebaseConfig() {
-      try {
-        localStorage.removeItem(LOCAL_FIREBASE_CFG_KEY);
-      } catch (_) {
-        // Ignore storage errors
-      }
-    }
-
-    // Parses either a JS `const firebaseConfig = { ... }` snippet or a JSON object string
-    function parseFirebaseConfigInput(rawText) {
-      const trimmed = String(rawText || "").trim();
-      if (!trimmed) {
-        throw new Error("Please paste a Firebase configuration snippet or JSON.");
-      }
-
-      // First try standard JSON parse if it looks like JSON
-      if (trimmed.startsWith("{")) {
-        try {
-          const obj = JSON.parse(trimmed);
-          if (obj && obj.apiKey && obj.projectId) {
-            return obj;
-          }
-        } catch (_) {
-          // Fall through to object-literal key extraction
-        }
-      }
-
-      // Extract key: "value" or key: 'value' pairs from pasted JS config snippets
-      const keys = [
-        "apiKey",
-        "authDomain",
-        "projectId",
-        "storageBucket",
-        "messagingSenderId",
-        "appId",
-        "measurementId"
-      ];
-      const extracted = {};
-      for (const key of keys) {
-        const match = trimmed.match(new RegExp(`\\b${key}\\s*:\\s*["']([^"']+)["']`));
-        if (match && match[1]) {
-          extracted[key] = match[1].trim();
-        }
-      }
-
-      if (!extracted.apiKey || !extracted.projectId) {
-        throw new Error("Could not find valid apiKey and projectId in the pasted text.");
-      }
-
-      return extracted;
-    }
-
-    let firebaseConfig = readActiveFirebaseConfig();
-    let app = null;
-    let auth = null;
-    let db = null;
-    let bookingsCollection = null;
-    let adminConfigDocRef = null;
-    let unsubscribeAdminConfig = null;
-    let appInstanceCounter = 0;
-
-    async function initFirebaseClient(nextConfig) {
-      firebaseConfig = { ...DEFAULT_FIREBASE_CONFIG, ...nextConfig };
-
-      if (typeof unsubscribeBookings === "function") {
-        unsubscribeBookings();
-        unsubscribeBookings = null;
-      }
-      if (typeof unsubscribeAdminConfig === "function") {
-        unsubscribeAdminConfig();
-        unsubscribeAdminConfig = null;
-      }
-      if (app) {
-        try {
-          await deleteApp(app);
-        } catch (_) {
-          // Ignore cleanup error if already disposed
-        }
-      }
-
-      appInstanceCounter += 1;
-      app = initializeApp(firebaseConfig, `booking_app_${appInstanceCounter}`);
-      auth = getAuth(app);
-      db = getFirestore(app);
-      bookingsCollection = collection(db, "bookings");
-      adminConfigDocRef = doc(db, "settings", "adminConfig");
-
-      const projLabel = document.getElementById("active-firebase-project-label");
-      if (projLabel) {
-        projLabel.textContent = `Active Project: ${firebaseConfig.projectId}`;
-      }
-
+    function initFirebaseListeners() {
       // Ensure Anonymous Auth session if enabled in Firebase Console so
       // `allow read, write: if request.auth != null;` rules also succeed.
       signInAnonymously(auth).catch((err) => {
@@ -981,7 +861,7 @@
       });
 
       // Real-time listener on settings/adminConfig so passcode changes sync across devices
-      unsubscribeAdminConfig = onSnapshot(
+      onSnapshot(
         adminConfigDocRef,
         (snap) => {
           if (snap.exists()) {
@@ -989,10 +869,6 @@
             if (typeof data.passcode === "string" && data.passcode.trim().length > 0) {
               currentAdminPasscode = data.passcode;
               writeSavedPasscode(data.passcode);
-            }
-            if (typeof data.firebaseConfigPasscode === "string" && data.firebaseConfigPasscode.trim().length > 0) {
-              currentFirebaseConfigPasscode = data.firebaseConfigPasscode;
-              writeSavedFirebasePasscode(data.firebaseConfigPasscode);
             }
           }
         },
@@ -1011,7 +887,6 @@
     let isAdminMode = false; // Always starts in Viewer Mode on load
     let activeTab = "calendar"; // "calendar" | "bookings" | "all" | "admin"
     let currentAdminPasscode = readSavedPasscode();
-    let currentFirebaseConfigPasscode = readSavedFirebasePasscode();
     const nowDate = new Date();
     let activeYear = nowDate.getFullYear();
     let activeMonth = nowDate.getMonth(); // 0-indexed (0 = Jan, 11 = Dec)
@@ -1051,12 +926,32 @@
       }
     }
 
+    function syncBookingsToAndroid(items) {
+      if (!window.AndroidNotify || typeof window.AndroidNotify.syncBookings !== "function") {
+        return;
+      }
+      try {
+        const compact = (Array.isArray(items) ? items : []).map((b) => ({
+          id: String(b?.id || ""),
+          title: String(b?.title || "(Untitled)"),
+          date: String(b?.date || ""),
+          endDate: String(b?.endDate || ""),
+          status: String(b?.status || "CONFIRMED"),
+          bookingType: String(b?.bookingType || "CULTURAL")
+        }));
+        window.AndroidNotify.syncBookings(JSON.stringify(compact));
+      } catch (err) {
+        console.warn("Android booking sync failed:", err);
+      }
+    }
+
     function writeLocalCache(items) {
       try {
         localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(items));
       } catch (err) {
         console.warn("Local cache write error:", err);
       }
+      syncBookingsToAndroid(items);
     }
 
     function readSavedPasscode() {
@@ -1076,27 +971,41 @@
       }
     }
 
-    function readSavedFirebasePasscode() {
-      try {
-        const stored = localStorage.getItem(LOCAL_FIREBASE_PW_KEY);
-        return stored && stored.trim() ? stored : DEFAULT_FIREBASE_CONFIG_PASSCODE;
-      } catch (_) {
-        return DEFAULT_FIREBASE_CONFIG_PASSCODE;
-      }
-    }
-
-    function writeSavedFirebasePasscode(pw) {
-      try {
-        localStorage.setItem(LOCAL_FIREBASE_PW_KEY, pw);
-      } catch (_) {
-        // Ignore storage errors
-      }
-    }
-
     // =======================================================================
     // 3. REAL-TIME FIRESTORE LISTENER WITH GRACEFUL OFFLINE / RULES FALLBACK
     // =======================================================================
     bookingsList = readLocalCache();
+    syncBookingsToAndroid(bookingsList);
+
+    function getTomorrowYMD() {
+      const t = new Date();
+      t.setDate(t.getDate() + 1);
+      return toYMD(t);
+    }
+
+    function getAllTomorrowBookings() {
+      const tomorrowYmd = getTomorrowYMD();
+      return bookingsList
+        .filter((item) => {
+          if (!item || typeof item.date !== "string") return false;
+          const start = item.date;
+          const end = typeof item.endDate === "string" && item.endDate >= start ? item.endDate : start;
+          return tomorrowYmd >= start && tomorrowYmd <= end;
+        })
+        .sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+    }
+
+    function updateTomorrowBellBadge() {
+      const badge = document.getElementById("notifications-tomorrow-badge");
+      if (!badge) return;
+      const count = getAllTomorrowBookings().length;
+      if (count > 0) {
+        badge.textContent = count > 9 ? "9+" : String(count);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
 
     function getBookingsForDate(ymd) {
       return bookingsList
@@ -1115,10 +1024,32 @@
       renderMonthGrid();
       renderSelectedDatePanel();
       renderAllBookingsTab();
+      updateTomorrowBellBadge();
       if (searchTerm.trim() !== "") {
         renderSearchMatches();
       }
       refreshLucideIcons();
+    }
+
+    let androidOnlineOverride =
+      window.AndroidNetwork && typeof window.AndroidNetwork.isOnline === "function"
+        ? Boolean(window.AndroidNetwork.isOnline())
+        : null;
+
+    function isDeviceOnline() {
+      if (typeof androidOnlineOverride === "boolean") {
+        return androidOnlineOverride && navigator.onLine !== false;
+      }
+      return navigator.onLine !== false;
+    }
+
+    function applyOfflineUiState() {
+      isUsingLocalFallback = true;
+      if (bookingsList.length === 0) {
+        bookingsList = readLocalCache();
+      }
+      setSyncBadge("OFFLINE");
+      renderWorkspace();
     }
 
     function startBookingsListener() {
@@ -1127,11 +1058,21 @@
         unsubscribeBookings = null;
       }
 
+      if (!isDeviceOnline()) {
+        applyOfflineUiState();
+        return;
+      }
+
       setSyncBadge("SYNCING");
 
       unsubscribeBookings = onSnapshot(
         bookingsCollection,
+        { includeMetadataChanges: true },
         (snapshot) => {
+          if (!isDeviceOnline()) {
+            applyOfflineUiState();
+            return;
+          }
           isUsingLocalFallback = false;
           hasShownPermissionNotice = false;
           bookingsList = snapshot.docs.map((docSnap) => ({
@@ -1139,22 +1080,25 @@
             ...docSnap.data()
           }));
           writeLocalCache(bookingsList);
-          setSyncBadge("LIVE");
+          setSyncBadge(snapshot.metadata?.fromCache ? "SYNCING" : "LIVE");
           renderWorkspace();
         },
         async (error) => {
           console.warn("Firestore listener status:", error?.code || error?.message || error);
-          isUsingLocalFallback = true;
-          if (bookingsList.length === 0) {
-            bookingsList = readLocalCache();
+          applyOfflineUiState();
+
+          if (!isDeviceOnline()) {
+            return;
           }
-          setSyncBadge("OFFLINE");
-          renderWorkspace();
 
           // If rules were just published in Firebase Console, try a one-shot fetch
           if (error?.code === "permission-denied") {
             try {
               const snap = await getDocs(bookingsCollection);
+              if (!isDeviceOnline()) {
+                applyOfflineUiState();
+                return;
+              }
               isUsingLocalFallback = false;
               hasShownPermissionNotice = false;
               bookingsList = snap.docs.map((docSnap) => ({
@@ -1178,15 +1122,42 @@
       );
     }
 
-    initFirebaseClient(firebaseConfig);
+    window.__setAndroidNetworkState = (online) => {
+      androidOnlineOverride = Boolean(online);
+      if (!androidOnlineOverride) {
+        if (typeof unsubscribeBookings === "function") {
+          unsubscribeBookings();
+          unsubscribeBookings = null;
+        }
+        applyOfflineUiState();
+      } else {
+        startBookingsListener();
+      }
+    };
+
+    initFirebaseListeners();
+
+    window.addEventListener("offline", () => {
+      if (typeof unsubscribeBookings === "function") {
+        unsubscribeBookings();
+        unsubscribeBookings = null;
+      }
+      applyOfflineUiState();
+    });
 
     window.addEventListener("online", () => {
-      if (isUsingLocalFallback) startBookingsListener();
+      if (isDeviceOnline()) {
+        startBookingsListener();
+      }
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && isUsingLocalFallback) {
-        startBookingsListener();
+      if (!document.hidden) {
+        if (!isDeviceOnline()) {
+          applyOfflineUiState();
+        } else if (isUsingLocalFallback) {
+          startBookingsListener();
+        }
       }
     });
 
@@ -1239,14 +1210,20 @@
       const badge = document.getElementById("sync-badge");
       if (!badge) return;
 
-      if (state === "LIVE") {
+      if (state === "LIVE" && isDeviceOnline()) {
         badge.className =
           "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0";
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Live`;
-      } else if (state === "OFFLINE") {
-        badge.className =
-          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>Local Mode`;
+      } else if (state === "OFFLINE" || !isDeviceOnline()) {
+        if (!isDeviceOnline()) {
+          badge.className =
+            "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-red-100 text-red-700 shrink-0";
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>Offline`;
+        } else {
+          badge.className =
+            "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0";
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>Local Mode`;
+        }
       } else {
         badge.className =
           "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0";
@@ -1274,14 +1251,15 @@
         const isCurrent = btn.getAttribute("data-tab") === activeTab;
         if (btn.id === "tab-btn-admin" && !isAdminMode) {
           btn.classList.add("hidden");
+          btn.classList.remove("inline-flex");
           return;
         }
         if (btn.id === "tab-btn-admin") {
           btn.classList.remove("hidden");
         }
         btn.className = isCurrent
-          ? `${btn.id === "tab-btn-admin" ? "" : "flex-1 sm:flex-initial "}inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white transition`
-          : `${btn.id === "tab-btn-admin" ? "" : "flex-1 sm:flex-initial "}inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition`;
+          ? "app-tab-btn flex-1 sm:flex-initial min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white transition"
+          : "app-tab-btn flex-1 sm:flex-initial min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
       });
 
       refreshLucideIcons();
@@ -1313,13 +1291,13 @@
 
       if (isAdminMode) {
         headerNewBtn?.classList.remove("hidden");
-        headerNewBtn?.classList.add("inline-flex");
+        headerNewBtn?.classList.add("hidden", "sm:inline-flex");
 
         asideAddBtn?.classList.remove("hidden");
         asideAddBtn?.classList.add("inline-flex");
 
         mobileFabBtn?.classList.remove("hidden");
-        mobileFabBtn?.classList.add("inline-flex");
+        mobileFabBtn?.classList.add("inline-flex", "sm:hidden");
 
         adminBanner?.classList.remove("hidden");
         adminTabBtn?.classList.remove("hidden");
@@ -1327,18 +1305,18 @@
 
         if (modeToggleBtn) {
           modeToggleBtn.className =
-            "inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition shadow-xs";
+            "inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition shadow-xs";
           modeToggleBtn.innerHTML = `<i data-lucide="unlock" class="w-4 h-4"></i><span>Admin</span>`;
         }
       } else {
         headerNewBtn?.classList.add("hidden");
-        headerNewBtn?.classList.remove("inline-flex");
+        headerNewBtn?.classList.remove("sm:inline-flex", "inline-flex");
 
         asideAddBtn?.classList.add("hidden");
         asideAddBtn?.classList.remove("inline-flex");
 
         mobileFabBtn?.classList.add("hidden");
-        mobileFabBtn?.classList.remove("inline-flex");
+        mobileFabBtn?.classList.remove("inline-flex", "sm:hidden");
 
         adminBanner?.classList.add("hidden");
         adminTabBtn?.classList.add("hidden");
@@ -1350,7 +1328,7 @@
 
         if (modeToggleBtn) {
           modeToggleBtn.className =
-            "inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-xs";
+            "inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-xs";
           modeToggleBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span>Staff Login</span>`;
         }
       }
@@ -1410,7 +1388,7 @@
       }
     });
 
-    // Change Passcodes Modal Handlers (Supports Staff PW & Separate Firebase Config PW)
+    // Change Staff Passcode Modal Handlers
     function openChangePasscodeModal() {
       if (!isAdminMode) return;
       document.getElementById("change-passcode-form")?.reset();
@@ -1427,15 +1405,11 @@
       e.preventDefault();
       if (!isAdminMode) return;
 
-      const targetType = document.getElementById("pw-target-select")?.value || "STAFF";
       const currentPw = String(document.getElementById("current-passcode-input")?.value || "").trim();
       const newPw = String(document.getElementById("new-passcode-input")?.value || "").trim();
       const confirmPw = String(document.getElementById("confirm-passcode-input")?.value || "").trim();
       const errEl = document.getElementById("change-passcode-error");
       const saveBtn = document.getElementById("save-new-passcode-btn");
-
-      const expectedCurrent =
-        targetType === "FIREBASE" ? currentFirebaseConfigPasscode : currentAdminPasscode;
 
       const showPwError = (msg) => {
         if (!errEl) return;
@@ -1443,7 +1417,7 @@
         errEl.classList.remove("hidden");
       };
 
-      if (currentPw !== expectedCurrent) {
+      if (currentPw !== currentAdminPasscode) {
         showPwError("Current passcode is incorrect.");
         return;
       }
@@ -1459,107 +1433,23 @@
       if (errEl) errEl.classList.add("hidden");
       if (saveBtn) saveBtn.disabled = true;
 
-      const firestorePatch = { updatedAt: serverTimestamp() };
-      if (targetType === "FIREBASE") {
-        currentFirebaseConfigPasscode = newPw;
-        writeSavedFirebasePasscode(newPw);
-        firestorePatch.firebaseConfigPasscode = newPw;
-      } else {
-        currentAdminPasscode = newPw;
-        writeSavedPasscode(newPw);
-        firestorePatch.passcode = newPw;
-      }
+      currentAdminPasscode = newPw;
+      writeSavedPasscode(newPw);
 
       try {
-        await setDoc(adminConfigDocRef, firestorePatch, { merge: true });
-        closeModal("change-passcode-modal");
-        showToast(
-          targetType === "FIREBASE"
-            ? "Firebase config passcode updated"
-            : "Staff passcode updated & synced to Firebase",
-          "success"
+        await setDoc(
+          adminConfigDocRef,
+          { passcode: newPw, updatedAt: serverTimestamp() },
+          { merge: true }
         );
+        closeModal("change-passcode-modal");
+        showToast("Staff passcode updated & synced to Firebase", "success");
       } catch (err) {
         console.warn("Passcode Firestore sync fallback:", err?.code || err?.message || err);
         closeModal("change-passcode-modal");
         showToast("Updated locally (check Firestore rules for cloud sync)", "info");
       } finally {
         if (saveBtn) saveBtn.disabled = false;
-      }
-    });
-
-    // Firebase Config Dedicated Password Gate + Editor Handlers
-    function requestFirebaseConfigAccess() {
-      if (!isAdminMode) return;
-      const modal = document.getElementById("firebase-auth-modal");
-      const input = document.getElementById("firebase-gate-passcode-input");
-      const errEl = document.getElementById("firebase-gate-error");
-      if (input) input.value = "";
-      if (errEl) errEl.classList.add("hidden");
-      modal?.classList.remove("hidden");
-      setTimeout(() => input?.focus(), 60);
-    }
-
-    function openFirebaseConfigModal() {
-      if (!isAdminMode) return;
-      const errEl = document.getElementById("firebase-config-error");
-      if (errEl) errEl.classList.add("hidden");
-      const textarea = document.getElementById("firebase-snippet-input");
-      if (textarea) {
-        textarea.value = JSON.stringify(firebaseConfig, null, 2);
-      }
-      document.getElementById("firebase-config-modal")?.classList.remove("hidden");
-      setTimeout(() => textarea?.focus(), 60);
-    }
-
-    document.getElementById("banner-firebase-cfg-btn")?.addEventListener("click", requestFirebaseConfigAccess);
-    document.getElementById("admin-tab-firebase-cfg-btn")?.addEventListener("click", requestFirebaseConfigAccess);
-
-    document.getElementById("firebase-auth-form")?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (!isAdminMode) return;
-      const input = document.getElementById("firebase-gate-passcode-input");
-      const errEl = document.getElementById("firebase-gate-error");
-      const entered = String(input?.value || "").trim();
-
-      if (entered === currentFirebaseConfigPasscode) {
-        errEl?.classList.add("hidden");
-        closeModal("firebase-auth-modal");
-        openFirebaseConfigModal();
-      } else {
-        errEl?.classList.remove("hidden");
-        input?.select();
-      }
-    });
-
-    document.getElementById("reset-default-firebase-btn")?.addEventListener("click", async () => {
-      clearActiveFirebaseConfig();
-      closeModal("firebase-config-modal");
-      await initFirebaseClient(DEFAULT_FIREBASE_CONFIG);
-      renderWorkspace();
-      showToast(`Reset to default project (${DEFAULT_FIREBASE_CONFIG.projectId})`, "info");
-    });
-
-    document.getElementById("firebase-config-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!isAdminMode) return;
-
-      const errEl = document.getElementById("firebase-config-error");
-      const rawInput = document.getElementById("firebase-snippet-input")?.value || "";
-
-      try {
-        const parsedCfg = parseFirebaseConfigInput(rawInput);
-        if (errEl) errEl.classList.add("hidden");
-        writeActiveFirebaseConfig(parsedCfg);
-        closeModal("firebase-config-modal");
-        await initFirebaseClient(parsedCfg);
-        renderWorkspace();
-        showToast(`Connected to Firebase project: ${parsedCfg.projectId}`, "success");
-      } catch (err) {
-        if (errEl) {
-          errEl.textContent = err?.message || "Invalid Firebase configuration.";
-          errEl.classList.remove("hidden");
-        }
       }
     });
 
@@ -1595,7 +1485,7 @@
         const isToday = ymd === todayYmd;
 
         const dayBadgeClass = isSelected
-          ? "bg-slate-900 text-white"
+          ? "bg-indigo-600 text-white shadow-2xs"
           : isToday
             ? "bg-emerald-600 text-white"
             : "text-slate-700";
@@ -1620,10 +1510,10 @@
 
         cellsHtml += `
           <button type="button" data-select-date="${ymd}"
-            class="calendar-cell w-full text-left p-1.5 flex flex-col gap-1 transition hover:bg-slate-50 ${isSelected ? "bg-slate-100/80 ring-2 ring-inset ring-slate-900" : ""}">
+            class="calendar-cell w-full text-left p-1.5 flex flex-col gap-1 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-400 hover:bg-slate-50 ${isSelected ? "bg-indigo-50/85 rounded-lg ring-2 ring-inset ring-indigo-500/70" : ""}">
             <div class="flex items-center justify-between w-full">
               <span class="w-5 h-5 rounded-full text-[11px] font-extrabold flex items-center justify-center ${dayBadgeClass}">${day}</span>
-              ${dayBookings.length > 0 ? `<span class="text-[10px] font-bold text-slate-400">${dayBookings.length}</span>` : ""}
+              ${dayBookings.length > 0 ? `<span class="text-[10px] font-bold ${isSelected ? "text-indigo-700" : "text-slate-400"}">${dayBookings.length}</span>` : ""}
             </div>
             <div class="space-y-0.5 w-full min-w-0">
               ${pillsHtml}
@@ -1829,7 +1719,7 @@
     });
 
     function syncEditorColorPreview() {
-      const status = document.querySelector('input[name="status"]:checked')?.value || "PENDING";
+      const status = document.querySelector('input[name="status"]:checked')?.value || "CONFIRMED";
       const bookingType = document.querySelector('input[name="bookingType"]:checked')?.value || "BAND";
 
       const previewBox = document.getElementById("editor-color-preview");
@@ -1878,7 +1768,7 @@
         titleInput.value = found.title || "";
         notesInput.value = found.notes || "";
 
-        const statusVal = (found.status || "PENDING").toUpperCase();
+        const statusVal = (found.status || "CONFIRMED").toUpperCase();
         const typeVal = (found.bookingType || "BAND").toUpperCase();
         const statusRadio = document.querySelector(`input[name="status"][value="${statusVal}"]`);
         const typeRadio = document.querySelector(`input[name="bookingType"][value="${typeVal}"]`);
@@ -1891,9 +1781,9 @@
         endDateInput.value = "";
         titleInput.value = "";
         notesInput.value = "";
-        const pendingRadio = document.querySelector('input[name="status"][value="PENDING"]');
+        const confirmedRadio = document.querySelector('input[name="status"][value="CONFIRMED"]');
         const bandRadio = document.querySelector('input[name="bookingType"][value="BAND"]');
-        if (pendingRadio) pendingRadio.checked = true;
+        if (confirmedRadio) confirmedRadio.checked = true;
         if (bandRadio) bandRadio.checked = true;
       }
 
@@ -1913,7 +1803,7 @@
 
       const saveBtn = document.getElementById("editor-save-btn");
       const existingId = document.getElementById("editor-booking-id").value.trim();
-      const status = document.querySelector('input[name="status"]:checked')?.value || "PENDING";
+      const status = document.querySelector('input[name="status"]:checked')?.value || "CONFIRMED";
       const bookingType = document.querySelector('input[name="bookingType"]:checked')?.value || "BAND";
       const date = document.getElementById("editor-date").value;
       const endDateRaw = document.getElementById("editor-end-date").value;
@@ -1935,6 +1825,7 @@
 
       saveBtn.disabled = true;
       try {
+        if (!isDeviceOnline()) throw new Error("device-offline");
         if (existingId) {
           await updateDoc(doc(db, "bookings", existingId), payload);
           showToast("Booking updated", "success");
@@ -1974,6 +1865,7 @@
     async function confirmBookingById(bookingId) {
       if (!isAdminMode || !bookingId) return;
       try {
+        if (!isDeviceOnline()) throw new Error("device-offline");
         await updateDoc(doc(db, "bookings", bookingId), {
           status: "CONFIRMED",
           updatedAt: serverTimestamp()
@@ -2006,6 +1898,7 @@
       pendingDeleteId = null;
 
       try {
+        if (!isDeviceOnline()) throw new Error("device-offline");
         await deleteDoc(doc(db, "bookings", targetId));
         closeModal("delete-confirm-modal");
         showToast("Booking deleted", "success");
@@ -2018,68 +1911,6 @@
         showToast("Deleted locally (Firestore write blocked or offline)", "error");
       }
     });
-
-    // Push local cached bookings & passcode into Firestore so collections appear in Console
-    async function pushLocalDataToFirestore() {
-      if (!isAdminMode) return;
-
-      const localItems = readLocalCache();
-      let syncedCount = 0;
-
-      try {
-        for (const item of localItems) {
-          const cleanItem = {
-            status: (item.status || "PENDING").toUpperCase(),
-            bookingType: (item.bookingType || "CULTURAL").toUpperCase(),
-            date: item.date || toYMD(new Date()),
-            endDate: item.endDate || "",
-            title: item.title || "(Untitled)",
-            notes: item.notes || "",
-            updatedAt: serverTimestamp(),
-            createdAt: serverTimestamp()
-          };
-
-          if (typeof item.id === "string" && !item.id.startsWith("local_")) {
-            await setDoc(doc(db, "bookings", item.id), cleanItem, { merge: true });
-          } else {
-            await addDoc(bookingsCollection, cleanItem);
-          }
-          syncedCount += 1;
-        }
-
-        await setDoc(
-          adminConfigDocRef,
-          {
-            passcode: currentAdminPasscode,
-            firebaseConfigPasscode: currentFirebaseConfigPasscode,
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-
-        startBookingsListener();
-        showToast(
-          syncedCount > 0
-            ? `Synced ${syncedCount} local booking(s) to Firebase`
-            : "Connected & initialized Firebase config",
-          "success"
-        );
-      } catch (err) {
-        console.warn("Push local data to Firestore failed:", err?.code || err?.message || err);
-        showToast("Check Firestore Rules & enable Anonymous Auth in Firebase", "error");
-      }
-    }
-
-    document.getElementById("admin-tab-new-booking-btn")?.insertAdjacentHTML(
-      "afterend",
-      `<button id="admin-tab-sync-firebase-btn" type="button"
-        class="sm:col-span-2 w-full py-3 px-4 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 font-bold text-xs sm:text-sm hover:bg-emerald-100 flex items-center justify-center gap-2 transition">
-        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
-        <span>Push Local Bookings &amp; PW to Firebase</span>
-      </button>`
-    );
-
-    document.getElementById("admin-tab-sync-firebase-btn")?.addEventListener("click", pushLocalDataToFirestore);
 
     // =======================================================================
     // 8. NAVIGATION, FILTERS, SEARCH & HELPERS
@@ -2412,6 +2243,133 @@
     function escapeAttr(value) {
       return escapeHtml(value);
     }
+
+    function readNotificationSettings() {
+      if (window.AndroidNotify && typeof window.AndroidNotify.getSettingsJson === "function") {
+        try {
+          const parsed = JSON.parse(window.AndroidNotify.getSettingsJson());
+          return {
+            enabled: parsed.enabled !== false,
+            hour: Number.isFinite(parsed.hour) ? parsed.hour : 19,
+            minute: Number.isFinite(parsed.minute) ? parsed.minute : 0,
+            permissionGranted: parsed.permissionGranted !== false,
+            exactAlarmGranted: parsed.exactAlarmGranted !== false
+          };
+        } catch (_) {
+          // Fall back to defaults
+        }
+      }
+      return { enabled: true, hour: 19, minute: 0, permissionGranted: true, exactAlarmGranted: true };
+    }
+
+    function renderNotificationsModalContent() {
+      const cfg = readNotificationSettings();
+      const enabledEl = document.getElementById("notifications-enabled-input");
+      const timeEl = document.getElementById("notifications-time-input");
+      const permBanner = document.getElementById("notifications-permission-banner");
+      const exactBanner = document.getElementById("notifications-exact-banner");
+      const dateLabel = document.getElementById("notifications-tomorrow-date");
+      const listEl = document.getElementById("notifications-tomorrow-list");
+
+      if (enabledEl) enabledEl.checked = cfg.enabled;
+      if (timeEl) {
+        timeEl.value = `${String(cfg.hour).padStart(2, "0")}:${String(cfg.minute).padStart(2, "0")}`;
+      }
+      if (permBanner) {
+        permBanner.classList.toggle("hidden", cfg.permissionGranted);
+      }
+      if (exactBanner) {
+        exactBanner.classList.toggle("hidden", cfg.exactAlarmGranted);
+      }
+      if (dateLabel) {
+        dateLabel.textContent = getTomorrowYMD();
+      }
+      if (listEl) {
+        const tomorrowItems = getAllTomorrowBookings();
+        if (tomorrowItems.length === 0) {
+          listEl.innerHTML = `<p class="text-slate-400">No bookings scheduled for tomorrow.</p>`;
+        } else {
+          listEl.innerHTML = tomorrowItems
+            .map((b) => {
+              const spec = getBookingColorSpec(b);
+              return `
+                <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                  <span class="font-bold text-slate-900 truncate">${escapeHtml(b.title || "(Untitled)")}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 ${spec.badgeClass}">${escapeHtml(spec.label.split(" ")[0])}</span>
+                </div>
+              `;
+            })
+            .join("");
+        }
+      }
+      refreshLucideIcons();
+    }
+
+    window.__onNotificationPermissionResult = (granted) => {
+      renderNotificationsModalContent();
+      showToast(
+        granted ? "Notifications enabled" : "Notification permission denied in Android settings",
+        granted ? "success" : "error"
+      );
+    };
+
+    document.getElementById("notifications-btn")?.addEventListener("click", () => {
+      renderNotificationsModalContent();
+      document.getElementById("notifications-modal")?.classList.remove("hidden");
+    });
+
+    window.__onAndroidResume = () => {
+      const modal = document.getElementById("notifications-modal");
+      if (modal && !modal.classList.contains("hidden")) {
+        renderNotificationsModalContent();
+      }
+    };
+
+    document.getElementById("notifications-allow-btn")?.addEventListener("click", () => {
+      if (window.AndroidNotify && typeof window.AndroidNotify.requestPermission === "function") {
+        window.AndroidNotify.requestPermission();
+      }
+    });
+
+    document.getElementById("notifications-exact-btn")?.addEventListener("click", () => {
+      if (window.AndroidNotify && typeof window.AndroidNotify.requestExactAlarmPermission === "function") {
+        window.AndroidNotify.requestExactAlarmPermission();
+      }
+    });
+
+    document.getElementById("notifications-test-btn")?.addEventListener("click", () => {
+      syncBookingsToAndroid(bookingsList);
+      if (window.AndroidNotify && typeof window.AndroidNotify.sendTestNotification === "function") {
+        window.AndroidNotify.sendTestNotification();
+        showToast("Checking tomorrow's events...", "info");
+      } else {
+        const count = getAllTomorrowBookings().length;
+        showToast(`Tomorrow has ${count} booking(s) (Android APK required for system notifications)`, "info");
+      }
+    });
+
+    document.getElementById("notifications-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const enabled = Boolean(document.getElementById("notifications-enabled-input")?.checked);
+      const timeVal = document.getElementById("notifications-time-input")?.value || "19:00";
+      const [hStr, mStr] = timeVal.split(":");
+      const hour = Number(hStr);
+      const minute = Number(mStr);
+
+      syncBookingsToAndroid(bookingsList);
+      if (window.AndroidNotify && typeof window.AndroidNotify.saveSettings === "function") {
+        window.AndroidNotify.saveSettings(
+          enabled,
+          Number.isFinite(hour) ? hour : 19,
+          Number.isFinite(minute) ? minute : 0
+        );
+      }
+      closeModal("notifications-modal");
+      showToast(
+        enabled ? `Daily tomorrow reminder set for ${timeVal}` : "Daily reminders turned off",
+        "success"
+      );
+    });
 
     // Initial render
     syncFilterChipStyles();
