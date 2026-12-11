@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Instrument &amp; Sound Booking Management</title>
+  <title>Instrument & Sound Booking Management</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b132b'/%3E%3Crect x='17' y='12' width='30' height='26' rx='5' fill='%23f59e0b'/%3E%3Crect x='22' y='8' width='4' height='8' rx='2' fill='%23fbbf24'/%3E%3Crect x='38' y='8' width='4' height='8' rx='2' fill='%23fbbf24'/%3E%3Cpath d='M5 42h7l3-7 4 14 4-11 3 4h6' stroke='%23fbbf24' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M34 42h6l3-7 4 14 4-11 3 4h5' stroke='%23fbbf24' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cellipse cx='32' cy='42' rx='14' ry='9' fill='%23dc2626' stroke='%23fbbf24' stroke-width='2'/%3E%3Cellipse cx='20' cy='42' rx='4' ry='7.5' fill='%23fef3c7' stroke='%23d97706' stroke-width='1.5'/%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
@@ -107,7 +107,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
-              Sound &amp; Instrument Bookings
+              Sound & Instrument Bookings
             </h1>
             <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"></span>
@@ -115,7 +115,7 @@
             </span>
           </div>
           <p class="text-[11px] sm:text-xs text-slate-500 truncate">
-            Band (Red) &bull; Cultural (Blue) &bull; Pending (Orange)
+            Band (Red) • Cultural (Blue) • Pending (Orange)
           </p>
         </div>
       </div>
@@ -181,7 +181,7 @@
         <div class="flex items-center gap-1.5 min-w-0 flex-1">
           <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
           <span class="font-bold truncate sm:hidden">Admin Mode Active</span>
-          <span class="font-bold truncate hidden sm:inline">Admin Mode Active — Add, Confirm, Edit &amp; Delete enabled</span>
+          <span class="font-bold truncate hidden sm:inline">Admin Mode Active — Add, Confirm, Edit & Delete enabled</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="banner-change-pw-btn" type="button"
@@ -515,7 +515,7 @@
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 id="editor-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">New Booking</h3>
-          <p class="text-xs text-slate-500">Status &amp; Booking Type automatically determine calendar color</p>
+          <p class="text-xs text-slate-500">Status & Booking Type automatically determine calendar color</p>
         </div>
         <button type="button" data-dismiss="booking-editor-modal"
           class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
@@ -754,7 +754,7 @@
       </div>
 
       <div id="notifications-exact-banner" class="hidden mb-3 rounded-xl border border-blue-200 bg-blue-50 p-3 flex items-center justify-between gap-2">
-        <span class="text-xs font-bold text-blue-900">Allow "Alarms &amp; reminders" so Android 14+ delivers alerts on time.</span>
+        <span class="text-xs font-bold text-blue-900">Allow "Alarms & reminders" so Android 14+ delivers alerts on time.</span>
         <button id="notifications-exact-btn" type="button"
           class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-extrabold shrink-0 hover:bg-blue-700 transition">
           Allow
@@ -897,8 +897,6 @@
     }
 
     function initFirebaseListeners() {
-      // Ensure Anonymous Auth session if enabled in Firebase Console so
-      // `allow read, write: if request.auth != null;` rules also succeed.
       signInAnonymously(auth).catch((err) => {
         console.warn("Anonymous auth optional fallback:", err?.code || err?.message || err);
       });
@@ -912,7 +910,6 @@
         }
       });
 
-      // Start real-time + direct fetch for settings/adminConfig immediately
       startPasscodeListener();
       startBookingsListener();
     }
@@ -921,15 +918,15 @@
     // 2. APPLICATION STATE (DEFAULT = VIEWER MODE)
     // =======================================================================
     const LOCAL_CACHE_KEY = "instrument_sound_bookings_cache_v1";
-    let isAdminMode = false; // Always starts in Viewer Mode on load
-    let activeTab = "calendar"; // "calendar" | "bookings" | "all" | "admin"
+    let isAdminMode = false;
+    let activeTab = "calendar";
     let currentAdminPasscode = readSavedPasscode();
     const nowDate = new Date();
     let activeYear = nowDate.getFullYear();
-    let activeMonth = nowDate.getMonth(); // 0-indexed (0 = Jan, 11 = Dec)
+    let activeMonth = nowDate.getMonth();
     let selectedDate = toYMD(nowDate);
-    let currentFilter = "ALL"; // "ALL" | "PENDING" | "BAND" | "CULTURAL"
-    let allListSetFilter = "ALL"; // "ALL" | "BAND" | "CULTURAL" | "PENDING"
+    let currentFilter = "ALL";
+    let allListSetFilter = "ALL";
     let allFilterYear = "ALL";
     let allFilterMonth = "ALL";
     let allFilterDate = "";
@@ -1128,7 +1125,6 @@
             return;
           }
 
-          // If rules were just published in Firebase Console, try a one-shot fetch
           if (error?.code === "permission-denied") {
             try {
               const snap = await getDocs(bookingsCollection);
@@ -1273,7 +1269,7 @@
     }
 
     // =======================================================================
-    // 5. TAB SWITCHING & ADMIN / VIEWER MODE VISIBILITY
+    // 5. TAB SWITCHING, ADMIN / VIEWER MODE & PASSCODE AUTH
     // =======================================================================
     function switchTab(tabName) {
       const validTabs = ["calendar", "bookings", "all", "admin"];
@@ -1376,6 +1372,7 @@
     }
 
     function openPasswordModal() {
+      fetchLatestPasscodeFromFirebase();
       const modal = document.getElementById("password-modal");
       const input = document.getElementById("passcode-input");
       const errEl = document.getElementById("passcode-error");
@@ -1389,6 +1386,30 @@
     }
 
     function exitAdminMode() {
+      isAdminMode = false;
+      if (activeTab === "admin") {
+        switchTab("calendar");
+      }
+      renderWorkspace();
+      showToast("Locked Admin Mode", "info");
+    }
+
+    document.getElementById("mode-toggle-btn")?.addEventListener("click", () => {
+      if (isAdminMode) {
+        exitAdminMode();
+      } else {
+        openPasswordModal();
+      }
+    });
+
+    document.getElementById("banner-exit-admin-btn")?.addEventListener("click", exitAdminMode);
+
+    document.getElementById("toggle-passcode-eye")?.addEventListener("click", () => {
+      const input = document.getElementById("passcode-input");
+      if (!input) return;
+      input.type = input.type === "password" ? "text" : "password";
+    });
+
     document.getElementById("passcode-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("passcode-input");
@@ -1398,7 +1419,6 @@
 
       if (!entered) return;
 
-      // If entered passcode does not match cached value yet, fetch live from Firestore first
       let fetchStatus = { ok: true, blocked: false };
       if (entered !== currentAdminPasscode) {
         if (submitBtn) {
@@ -1429,7 +1449,6 @@
       }
     });
 
-    // Change Staff Passcode Modal Handlers
     function openChangePasscodeModal() {
       if (!isAdminMode) return;
       document.getElementById("change-passcode-form")?.reset();
@@ -1508,13 +1527,12 @@
       if (!gridEl) return;
 
       const firstDayOfMonth = new Date(activeYear, activeMonth, 1);
-      const startWeekday = firstDayOfMonth.getDay(); // 0 = Sun
+      const startWeekday = firstDayOfMonth.getDay();
       const daysInMonth = new Date(activeYear, activeMonth + 1, 0).getDate();
       const todayYmd = toYMD(new Date());
 
       let cellsHtml = "";
 
-      // Leading empty slots before day 1
       for (let i = 0; i < startWeekday; i++) {
         cellsHtml += `<div class="calendar-cell bg-slate-50/60 p-1.5"></div>`;
       }
@@ -1564,7 +1582,6 @@
         `;
       }
 
-      // Trailing empty slots to complete the final row cleanly
       const totalSlots = startWeekday + daysInMonth;
       const remainder = totalSlots % 7;
       if (remainder !== 0) {
@@ -1634,9 +1651,8 @@
           const spec = getBookingColorSpec(b);
           const isPending = (b.status || "PENDING").toUpperCase() === "PENDING";
           const dateRangeLabel =
-            b.endDate && b.endDate !== b.date ? `${b.date} &rarr; ${b.endDate}` : b.date || "";
+            b.endDate && b.endDate !== b.date ? `${b.date} → ${b.endDate}` : b.date || "";
 
-          // Admin-only controls (never rendered in default Viewer Mode)
           const adminActionsHtml = isAdminMode
             ? `
               <div class="flex flex-wrap items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-200/70">
@@ -2082,7 +2098,7 @@
           const spec = getBookingColorSpec(b);
           const isPending = (b.status || "PENDING").toUpperCase() === "PENDING";
           const dateRangeLabel =
-            b.endDate && b.endDate !== b.date ? `${b.date} &rarr; ${b.endDate}` : b.date || "";
+            b.endDate && b.endDate !== b.date ? `${b.date} → ${b.endDate}` : b.date || "";
 
           const adminActionsHtml = isAdminMode
             ? `
@@ -2274,11 +2290,11 @@
 
     function escapeHtml(value) {
       return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
     }
 
     function escapeAttr(value) {
