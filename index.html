@@ -820,6 +820,7 @@
       deleteDoc,
       doc,
       setDoc,
+      getDoc,
       onSnapshot,
       getDocs,
       serverTimestamp
@@ -828,7 +829,7 @@
     // =======================================================================
     // 1. CONFIGURATION CONSTANTS & FIREBASE CLIENT
     // =======================================================================
-    const DEFAULT_ADMIN_PASSCODE = "1234"; // Fallback staff passcode until changed & saved to Firestore
+    const DEFAULT_ADMIN_PASSCODE = "1234"; // Fallback staff passcode until fetched from Firestore
     const LOCAL_PASSCODE_KEY = "instrument_sound_admin_passcode_v1";
 
     const firebaseConfig = {
@@ -846,6 +847,54 @@
     const db = getFirestore(app);
     const bookingsCollection = collection(db, "bookings");
     const adminConfigDocRef = doc(db, "settings", "adminConfig");
+    let unsubscribePasscode = null;
+
+    function applyPasscodeSnapshot(snap) {
+      if (!snap || !snap.exists()) return false;
+      const data = snap.data() || {};
+      if (data.passcode !== undefined && data.passcode !== null) {
+        const syncedPw = String(data.passcode).trim();
+        if (syncedPw.length > 0) {
+          currentAdminPasscode = syncedPw;
+          writeSavedPasscode(syncedPw);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    async function fetchLatestPasscodeFromFirebase() {
+      try {
+        const snap = await getDoc(adminConfigDocRef);
+        applyPasscodeSnapshot(snap);
+        return { ok: true, blocked: false };
+      } catch (err) {
+        console.warn("Direct passcode fetch status:", err?.code || err?.message || err);
+        return {
+          ok: false,
+          blocked: err?.code === "permission-denied"
+        };
+      }
+    }
+
+    function startPasscodeListener() {
+      if (typeof unsubscribePasscode === "function") {
+        unsubscribePasscode();
+        unsubscribePasscode = null;
+      }
+
+      fetchLatestPasscodeFromFirebase();
+
+      unsubscribePasscode = onSnapshot(
+        adminConfigDocRef,
+        (snap) => {
+          applyPasscodeSnapshot(snap);
+        },
+        (err) => {
+          console.warn("Admin passcode listener fallback:", err?.code || err?.message || err);
+        }
+      );
+    }
 
     function initFirebaseListeners() {
       // Ensure Anonymous Auth session if enabled in Firebase Console so
@@ -855,28 +904,16 @@
       });
 
       onAuthStateChanged(auth, (user) => {
-        if (user && isUsingLocalFallback) {
-          startBookingsListener();
+        if (user) {
+          startPasscodeListener();
+          if (isUsingLocalFallback) {
+            startBookingsListener();
+          }
         }
       });
 
-      // Real-time listener on settings/adminConfig so passcode changes sync across devices
-      onSnapshot(
-        adminConfigDocRef,
-        (snap) => {
-          if (snap.exists()) {
-            const data = snap.data() || {};
-            if (typeof data.passcode === "string" && data.passcode.trim().length > 0) {
-              currentAdminPasscode = data.passcode;
-              writeSavedPasscode(data.passcode);
-            }
-          }
-        },
-        (err) => {
-          console.warn("Admin passcode listener fallback:", err?.code || err?.message || err);
-        }
-      );
-
+      // Start real-time + direct fetch for settings/adminConfig immediately
+      startPasscodeListener();
       startBookingsListener();
     }
 
@@ -1147,6 +1184,7 @@
 
     window.addEventListener("online", () => {
       if (isDeviceOnline()) {
+        startPasscodeListener();
         startBookingsListener();
       }
     });
@@ -1155,8 +1193,11 @@
       if (!document.hidden) {
         if (!isDeviceOnline()) {
           applyOfflineUiState();
-        } else if (isUsingLocalFallback) {
-          startBookingsListener();
+        } else {
+          fetchLatestPasscodeFromFirebase();
+          if (isUsingLocalFallback) {
+            startBookingsListener();
+          }
         }
       }
     });
@@ -1348,33 +1389,28 @@
     }
 
     function exitAdminMode() {
-      isAdminMode = false;
-      switchTab("calendar");
-      renderWorkspace();
-      showToast("Locked — back in Viewer Mode", "info");
-    }
-
-    document.getElementById("mode-toggle-btn")?.addEventListener("click", () => {
-      if (isAdminMode) {
-        exitAdminMode();
-      } else {
-        openPasswordModal();
-      }
-    });
-
-    document.getElementById("banner-exit-admin-btn")?.addEventListener("click", exitAdminMode);
-
-    document.getElementById("toggle-passcode-eye")?.addEventListener("click", () => {
-      const input = document.getElementById("passcode-input");
-      if (!input) return;
-      input.type = input.type === "password" ? "text" : "password";
-    });
-
-    document.getElementById("passcode-form")?.addEventListener("submit", (e) => {
+    document.getElementById("passcode-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const input = document.getElementById("passcode-input");
       const errEl = document.getElementById("passcode-error");
+      const submitBtn = e.target.querySelector('button[type="submit"]');
       const entered = String(input?.value || "").trim();
+
+      if (!entered) return;
+
+      // If entered passcode does not match cached value yet, fetch live from Firestore first
+      let fetchStatus = { ok: true, blocked: false };
+      if (entered !== currentAdminPasscode) {
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Checking Firebase...";
+        }
+        fetchStatus = await fetchLatestPasscodeFromFirebase();
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Unlock Admin Mode";
+        }
+      }
 
       if (entered === currentAdminPasscode) {
         isAdminMode = true;
@@ -1383,7 +1419,12 @@
         renderWorkspace();
         showToast("Admin Mode unlocked", "success");
       } else {
-        errEl?.classList.remove("hidden");
+        if (errEl) {
+          errEl.textContent = fetchStatus.blocked
+            ? "Firestore blocked reading settings/adminConfig (check Rules / GitHub Authorized Domain)."
+            : "Incorrect passcode. Please try again.";
+          errEl.classList.remove("hidden");
+        }
         input?.select();
       }
     });
