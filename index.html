@@ -3,11 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Instrument & Sound Booking Management</title>
+  <title>Instrument &amp; Sound Booking Management</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b132b'/%3E%3Crect x='17' y='12' width='30' height='26' rx='5' fill='%23f59e0b'/%3E%3Crect x='22' y='8' width='4' height='8' rx='2' fill='%23fbbf24'/%3E%3Crect x='38' y='8' width='4' height='8' rx='2' fill='%23fbbf24'/%3E%3Cpath d='M5 42h7l3-7 4 14 4-11 3 4h6' stroke='%23fbbf24' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M34 42h6l3-7 4 14 4-11 3 4h5' stroke='%23fbbf24' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cellipse cx='32' cy='42' rx='14' ry='9' fill='%23dc2626' stroke='%23fbbf24' stroke-width='2'/%3E%3Cellipse cx='20' cy='42' rx='4' ry='7.5' fill='%23fef3c7' stroke='%23d97706' stroke-width='1.5'/%3E%3C/svg%3E" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    (function () {
+      try {
+        var saved = localStorage.getItem('instrument_sound_theme_v1');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (_) {}
+    })();
+  </script>
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -69,18 +81,63 @@
         min-height: 92px;
       }
     }
+
+    html.dark {
+      color-scheme: dark;
+    }
+
+    html.dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+
+    /* Smooth modal & bottom-sheet entrance animations */
+    @keyframes sheetSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes dialogPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-sheet:not(.hidden) > div {
+      animation: sheetSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-dialog:not(.hidden) > div {
+      animation: dialogPopIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet:not(.hidden) > div {
+        animation: dialogPopIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-blue-100">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col selection:bg-blue-100 dark:selection:bg-blue-900/50 transition-colors duration-200">
 
   <!-- ===================================================================== -->
   <!-- TOP STICKY NAVIGATION HEADER                                          -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-30 w-full max-w-full overflow-x-clip bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+  <header class="sticky top-0 z-30 w-full max-w-full overflow-x-clip bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
     <div class="w-full px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
       <!-- App Identity & Sync Indicator (Left Corner) -->
       <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-        <div class="w-9 h-9 rounded-xl bg-[#0b132b] text-amber-400 flex items-center justify-center shrink-0 shadow-xs overflow-hidden ring-1 ring-slate-900/10" aria-hidden="true">
+        <div class="w-9 h-9 rounded-xl bg-[#0b132b] text-amber-400 flex items-center justify-center shrink-0 shadow-xs overflow-hidden ring-1 ring-slate-900/10 dark:ring-white/15" aria-hidden="true">
           <svg viewBox="0 0 64 64" class="w-9 h-9 block" fill="none" xmlns="http://www.w3.org/2000/svg">
             <rect width="64" height="64" rx="16" fill="#0b132b" />
             <!-- Calendar Badge -->
@@ -106,25 +163,32 @@
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
-              Sound & Instrument Bookings
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+              Sound &amp; Instrument Bookings
             </h1>
-            <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0">
+            <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"></span>
               Syncing
             </span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 truncate">
-            Band (Red) • Cultural (Blue) • Pending (Orange)
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">
+            Band (Red) &bull; Cultural (Blue) &bull; Pending (Orange)
           </p>
         </div>
       </div>
 
       <!-- Right Header Controls (Right Corner) -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Dark / Light Theme Toggle -->
+        <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode"
+          class="inline-flex items-center justify-center p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:inline"></i>
+        </button>
+
         <!-- Upcoming Events Notification Settings Button -->
         <button id="notifications-btn" type="button" aria-label="Upcoming event reminders"
-          class="relative inline-flex items-center justify-center p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition">
+          class="relative inline-flex items-center justify-center p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
           <i data-lucide="bell" class="w-4 h-4"></i>
           <span id="notifications-tomorrow-badge"
             class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-orange-600 text-white text-[10px] font-extrabold leading-4 text-center">0</span>
@@ -139,37 +203,37 @@
 
         <!-- Viewer Mode: "Staff Login" | Admin Mode: "Admin" -->
         <button id="mode-toggle-btn" type="button"
-          class="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-xs">
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white active:scale-95 transition shadow-xs">
           <i data-lucide="lock" class="w-4 h-4"></i>
           <span>Staff Login</span>
         </button>
       </div>
     </div>
 
-    <!-- Mobile & Compact Tab Switcher Bar (Calendar | Day Bookings | All Bookings | Admin) -->
-    <nav aria-label="Primary Tabs" class="w-full px-3 sm:px-6 lg:px-8 pb-2.5 flex items-center gap-1.5 sm:gap-2">
+    <!-- Desktop & Tablet Tab Switcher Bar (Mobile uses fixed bottom nav bar) -->
+    <nav aria-label="Primary Tabs" class="hidden sm:flex w-full px-3 sm:px-6 lg:px-8 pb-2.5 items-center gap-2">
       <button id="tab-btn-calendar" type="button" data-tab="calendar"
-        class="app-tab-btn flex-1 sm:flex-initial min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white transition">
+        class="app-tab-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-900 dark:bg-indigo-600 text-white transition">
         <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i>
         <span>Calendar</span>
       </button>
 
       <button id="tab-btn-bookings" type="button" data-tab="bookings"
-        class="app-tab-btn flex-1 sm:flex-initial min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        class="app-tab-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
         <i data-lucide="list-checks" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>Day<span class="hidden sm:inline"> Bookings</span></span>
-        <span id="tab-day-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-800 shrink-0">0</span>
+        <span>Day Bookings</span>
+        <span data-badge="day" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 shrink-0">0</span>
       </button>
 
       <button id="tab-btn-all" type="button" data-tab="all"
-        class="app-tab-btn flex-1 sm:flex-initial min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        class="app-tab-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
         <i data-lucide="table-properties" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>All<span class="hidden sm:inline"> Bookings</span></span>
-        <span id="tab-all-badge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 text-slate-800 shrink-0">0</span>
+        <span>All Bookings</span>
+        <span data-badge="all" class="px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 shrink-0">0</span>
       </button>
 
       <button id="tab-btn-admin" type="button" data-tab="admin"
-        class="app-tab-btn hidden flex-1 sm:flex-initial min-w-0 items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+        class="app-tab-btn hidden items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
         <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
         <span>Admin</span>
       </button>
@@ -181,7 +245,7 @@
         <div class="flex items-center gap-1.5 min-w-0 flex-1">
           <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
           <span class="font-bold truncate sm:hidden">Admin Mode Active</span>
-          <span class="font-bold truncate hidden sm:inline">Admin Mode Active — Add, Confirm, Edit & Delete enabled</span>
+          <span class="font-bold truncate hidden sm:inline">Admin Mode Active — Add, Confirm, Edit &amp; Delete enabled</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="banner-change-pw-btn" type="button"
@@ -231,48 +295,48 @@
       </div>
 
       <!-- Monthly Calendar Grid -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden transition-colors">
         <!-- Month Navigation Header -->
-        <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between bg-white">
+        <div class="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900">
           <div class="flex items-center gap-2">
-            <h2 id="month-heading" class="text-sm sm:text-base font-extrabold text-slate-900">December 2026</h2>
+            <h2 id="month-heading" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">December 2026</h2>
             <button id="jump-today-btn" type="button"
-              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95 transition">
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
               Today
             </button>
           </div>
           <div class="flex items-center gap-1">
             <button id="prev-month-btn" type="button" aria-label="Previous Month"
-              class="p-1.5 rounded-xl text-slate-700 hover:bg-slate-100 active:scale-95 transition">
+              class="p-1.5 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
             <button id="next-month-btn" type="button" aria-label="Next Month"
-              class="p-1.5 rounded-xl text-slate-700 hover:bg-slate-100 active:scale-95 transition">
+              class="p-1.5 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition">
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
 
         <!-- Weekday Columns -->
-        <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center">
-          <div class="py-1.5 text-[11px] font-bold text-red-600">Sun</div>
-          <div class="py-1.5 text-[11px] font-bold text-slate-600">Mon</div>
-          <div class="py-1.5 text-[11px] font-bold text-slate-600">Tue</div>
-          <div class="py-1.5 text-[11px] font-bold text-slate-600">Wed</div>
-          <div class="py-1.5 text-[11px] font-bold text-slate-600">Thu</div>
-          <div class="py-1.5 text-[11px] font-bold text-slate-600">Fri</div>
-          <div class="py-1.5 text-[11px] font-bold text-slate-600">Sat</div>
+        <div class="grid grid-cols-7 bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-center">
+          <div class="py-1.5 text-[11px] font-bold text-red-600 dark:text-red-400">Sun</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Mon</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Tue</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Wed</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Thu</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Fri</div>
+          <div class="py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300">Sat</div>
         </div>
 
         <!-- Dynamic Day Cells -->
-        <div id="calendar-days-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100 bg-white"></div>
+        <div id="calendar-days-grid" class="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900"></div>
       </div>
 
       <!-- Quick Bar to Jump to Selected Date's Bookings Tab -->
       <button id="quick-open-day-tab-btn" type="button"
-        class="w-full py-2.5 px-4 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-between text-xs font-bold text-slate-800 shadow-2xs transition">
+        class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/80 active:scale-[0.99] flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200 shadow-2xs transition">
         <span id="quick-selected-summary" class="truncate">Selected: Dec 1, 2026 (0 bookings)</span>
-        <span class="inline-flex items-center gap-1 text-slate-900 font-extrabold shrink-0 ml-2">
+        <span class="inline-flex items-center gap-1 text-slate-900 dark:text-indigo-400 font-extrabold shrink-0 ml-2">
           <span>View Day</span>
           <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
         </span>
@@ -286,20 +350,20 @@
         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
         <input id="search-input" type="text"
           placeholder="Search name, unit, Hevisi 15, රංග කල..."
-          class="w-full pl-9 pr-8 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400 transition" />
+          class="w-full pl-9 pr-8 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:focus:ring-indigo-500/30 focus:border-slate-400 dark:focus:border-indigo-500 transition" />
         <button id="clear-search-btn" type="button" title="Clear search"
-          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <!-- Search Results Card (Visible only while searching) -->
-      <div id="search-results-section" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-3.5">
+      <div id="search-results-section" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-3.5">
         <div class="flex items-center justify-between mb-2.5">
-          <h2 class="text-xs font-extrabold text-slate-900">
+          <h2 class="text-xs font-extrabold text-slate-900 dark:text-white">
             Search Matches (<span id="search-match-count">0</span>)
           </h2>
-          <button id="close-search-btn" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-900">
+          <button id="close-search-btn" type="button" class="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
             Close
           </button>
         </div>
@@ -307,26 +371,26 @@
       </div>
 
       <!-- Selected Date Full Detail Panel -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4">
-        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 transition-colors">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div class="min-w-0">
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Selected Date</span>
-            <h3 id="selected-date-heading" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">
+            <h3 id="selected-date-heading" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate">
               Tuesday, Dec 1, 2026
             </h3>
-            <p id="selected-date-count" class="text-xs text-slate-500">0 bookings</p>
+            <p id="selected-date-count" class="text-xs text-slate-500 dark:text-slate-400">0 bookings</p>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="back-to-calendar-btn" type="button"
-              class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
               <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
               <span>Calendar</span>
             </button>
 
             <!-- Admin-only Quick Add on Selected Date -->
             <button id="aside-add-btn" type="button"
-              class="hidden items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition">
+              class="hidden items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-indigo-600 text-white hover:bg-slate-800 dark:hover:bg-indigo-500 active:scale-95 transition">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Add</span>
             </button>
@@ -340,16 +404,16 @@
 
     <!-- TAB 2.6: ALL BOOKINGS MASTER LIST (DATE / MONTH / YEAR + SET FILTERS + EDIT/REMOVE) -->
     <section id="tab-panel-all" class="app-tab-panel hidden space-y-3">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-3 transition-colors">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Master List</span>
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
               All Bookings (<span id="all-bookings-filtered-count">0</span>)
             </h2>
           </div>
           <button id="all-reset-filters-btn" type="button"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
             Reset Filters
           </button>
         </div>
@@ -380,17 +444,17 @@
         <!-- Year, Month, Exact Date Filters -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
-            <label for="all-filter-year" class="block text-[11px] font-bold text-slate-600 mb-1">Year</label>
+            <label for="all-filter-year" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Year</label>
             <select id="all-filter-year"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/15">
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:focus:ring-indigo-500/30">
               <option value="ALL">All Years</option>
             </select>
           </div>
 
           <div>
-            <label for="all-filter-month" class="block text-[11px] font-bold text-slate-600 mb-1">Month</label>
+            <label for="all-filter-month" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Month</label>
             <select id="all-filter-month"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/15">
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:focus:ring-indigo-500/30">
               <option value="ALL">All Months</option>
               <option value="01">January</option>
               <option value="02">February</option>
@@ -408,9 +472,9 @@
           </div>
 
           <div>
-            <label for="all-filter-date" class="block text-[11px] font-bold text-slate-600 mb-1">Specific Date</label>
+            <label for="all-filter-date" class="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">Specific Date</label>
             <input id="all-filter-date" type="date"
-              class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/15" />
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/15 dark:focus:ring-indigo-500/30" />
           </div>
         </div>
 
@@ -421,26 +485,26 @@
 
     <!-- TAB 3: ADMIN QUICK ACTIONS TAB (VISIBLE ONLY IN ADMIN MODE) -->
     <section id="tab-panel-admin" class="app-tab-panel hidden space-y-3">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-4 space-y-3 transition-colors">
         <div class="flex items-center gap-2">
-          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
             <i data-lucide="shield-check" class="w-5 h-5"></i>
           </div>
           <div>
-            <h2 class="text-sm font-extrabold text-slate-900">Staff Admin Controls</h2>
-            <p class="text-xs text-slate-500">Create bookings or update shared passcode</p>
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Staff Admin Controls</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Create bookings or update shared passcode</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
           <button id="admin-tab-new-booking-btn" type="button"
-            class="w-full py-3 px-4 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm hover:bg-emerald-700 flex items-center justify-center gap-2 transition">
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm hover:bg-emerald-700 active:scale-[0.99] flex items-center justify-center gap-2 transition">
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
             <span>Add New Booking</span>
           </button>
 
           <button id="admin-tab-change-pw-btn" type="button"
-            class="w-full py-3 px-4 rounded-xl bg-slate-900 text-white font-bold text-xs sm:text-sm hover:bg-slate-800 flex items-center justify-center gap-2 transition">
+            class="w-full py-3 px-4 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs sm:text-sm hover:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.99] flex items-center justify-center gap-2 transition">
             <i data-lucide="key-round" class="w-4 h-4"></i>
             <span>Change Staff Passcode</span>
           </button>
@@ -450,57 +514,91 @@
 
   </main>
 
+  <!-- Mobile Fixed Bottom Navigation Bar -->
+  <nav id="mobile-bottom-nav" aria-label="Mobile Navigation"
+    class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center gap-1 shadow-[0_-4px_20px_-6px_rgba(15,23,42,0.12)] dark:shadow-[0_-4px_20px_-6px_rgba(0,0,0,0.45)]">
+    <button id="mobile-tab-btn-calendar" type="button" data-tab="calendar"
+      class="app-tab-btn flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 transition">
+      <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
+      <span class="truncate">Calendar</span>
+    </button>
+
+    <button id="mobile-tab-btn-bookings" type="button" data-tab="bookings"
+      class="app-tab-btn relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+      <div class="relative">
+        <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i>
+        <span data-badge="day" class="absolute -top-1.5 -right-3 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold leading-4 text-center bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100">0</span>
+      </div>
+      <span class="truncate">Day</span>
+    </button>
+
+    <button id="mobile-tab-btn-all" type="button" data-tab="all"
+      class="app-tab-btn relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+      <div class="relative">
+        <i data-lucide="table-properties" class="w-4 h-4 shrink-0"></i>
+        <span data-badge="all" class="absolute -top-1.5 -right-3 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold leading-4 text-center bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100">0</span>
+      </div>
+      <span class="truncate">All</span>
+    </button>
+
+    <button id="mobile-tab-btn-admin" type="button" data-tab="admin"
+      class="app-tab-btn hidden flex-1 min-w-0 flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+      <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+      <span class="truncate">Admin</span>
+    </button>
+  </nav>
+
   <!-- Floating Action Button for Mobile Admin Mode -->
   <button id="mobile-fab-btn" type="button"
-    class="hidden fixed bottom-5 right-5 z-30 items-center gap-2 px-4 py-3.5 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow-lg shadow-slate-900/25 hover:bg-slate-800 active:scale-95 transition">
+    class="hidden fixed bottom-20 right-4 z-30 items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white font-bold text-sm shadow-lg shadow-slate-900/25 dark:shadow-indigo-950/50 hover:bg-slate-800 dark:hover:bg-indigo-500 active:scale-95 transition">
     <i data-lucide="plus" class="w-5 h-5"></i>
     <span>New Booking</span>
   </button>
 
   <!-- Toast Notification Banner -->
-  <div id="toast-host" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+  <div id="toast-host" class="fixed bottom-24 sm:bottom-8 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
 
   <!-- ===================================================================== -->
   <!-- MODAL 1: PASSWORD-ONLY STAFF LOGIN MODAL                              -->
   <!-- ===================================================================== -->
-  <div id="password-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200">
+  <div id="password-modal" class="modal-dialog hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200 dark:border-slate-800">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center shrink-0">
             <i data-lucide="key-round" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Staff Login</h3>
-            <p class="text-xs text-slate-500">Enter passcode to unlock Admin Mode</p>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Staff Login</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Enter passcode to unlock Admin Mode</p>
           </div>
         </div>
         <button type="button" data-dismiss="password-modal"
-          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <form id="passcode-form" class="space-y-4">
         <div>
-          <label for="passcode-input" class="block text-xs font-bold text-slate-700 mb-1.5">Passcode</label>
+          <label for="passcode-input" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Passcode</label>
           <div class="relative">
             <input id="passcode-input" type="password" required autocomplete="off"
               placeholder="Enter staff passcode..."
-              class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-base tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+              class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-base tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-indigo-500/30 focus:border-slate-900 dark:focus:border-indigo-500" />
             <button id="toggle-passcode-eye" type="button" aria-label="Toggle passcode visibility"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1">
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1">
               <i data-lucide="eye" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
 
-        <p id="passcode-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+        <p id="passcode-error" class="hidden text-xs font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-xl px-3 py-2">
           Incorrect passcode. Please try again.
         </p>
 
         <button type="submit"
-          class="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 active:scale-[0.99] transition shadow-xs">
+          class="w-full py-3 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white font-bold text-sm hover:bg-slate-800 dark:hover:bg-indigo-500 active:scale-[0.99] transition shadow-xs">
           Unlock Admin Mode
         </button>
       </form>
@@ -510,15 +608,16 @@
   <!-- ===================================================================== -->
   <!-- MODAL 2: ADD / EDIT BOOKING MODAL (ADMIN MODE ONLY)                    -->
   <!-- ===================================================================== -->
-  <div id="booking-editor-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+  <div id="booking-editor-modal" class="modal-sheet hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-slate-200 dark:border-slate-800 max-h-[92vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-3 sm:hidden"></div>
       <div class="flex items-center justify-between mb-4">
         <div>
-          <h3 id="editor-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900">New Booking</h3>
-          <p class="text-xs text-slate-500">Status & Booking Type automatically determine calendar color</p>
+          <h3 id="editor-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">New Booking</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Status &amp; Booking Type automatically determine calendar color</p>
         </div>
         <button type="button" data-dismiss="booking-editor-modal"
-          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -537,26 +636,26 @@
 
         <!-- Status Selector (CONFIRMED selected by default) -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Status</label>
           <div class="grid grid-cols-2 gap-2.5">
             <label class="cursor-pointer">
               <input type="radio" name="status" value="PENDING" class="peer sr-only" />
-              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-[#ea580c] peer-checked:bg-orange-50 transition flex items-center gap-2">
+              <div class="p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-[#ea580c] peer-checked:bg-orange-50 dark:peer-checked:bg-orange-950/40 transition flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full bg-[#ea580c] shrink-0"></span>
                 <div>
-                  <div class="text-xs font-extrabold text-slate-900">PENDING</div>
-                  <div class="text-[11px] text-slate-500">Always Orange</div>
+                  <div class="text-xs font-extrabold text-slate-900 dark:text-white">PENDING</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Always Orange</div>
                 </div>
               </div>
             </label>
 
             <label class="cursor-pointer">
               <input type="radio" name="status" value="CONFIRMED" class="peer sr-only" checked />
-              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 transition flex items-center gap-2">
+              <div class="p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-950/40 transition flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full bg-emerald-600 shrink-0"></span>
                 <div>
-                  <div class="text-xs font-extrabold text-slate-900">CONFIRMED</div>
-                  <div class="text-[11px] text-slate-500">Red (Band) / Blue (Cultural)</div>
+                  <div class="text-xs font-extrabold text-slate-900 dark:text-white">CONFIRMED</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Red (Band) / Blue (Cultural)</div>
                 </div>
               </div>
             </label>
@@ -565,26 +664,26 @@
 
         <!-- Booking Type Selector -->
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Booking Type</label>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Booking Type</label>
           <div class="grid grid-cols-2 gap-2.5">
             <label class="cursor-pointer">
               <input type="radio" name="bookingType" value="BAND" class="peer sr-only" checked />
-              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-[#dc2626] peer-checked:bg-red-50 transition flex items-center gap-2">
+              <div class="p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-[#dc2626] peer-checked:bg-red-50 dark:peer-checked:bg-red-950/40 transition flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full bg-[#dc2626] shrink-0"></span>
                 <div>
-                  <div class="text-xs font-extrabold text-slate-900">BAND</div>
-                  <div class="text-[11px] text-slate-500">Red when Confirmed</div>
+                  <div class="text-xs font-extrabold text-slate-900 dark:text-white">BAND</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Red when Confirmed</div>
                 </div>
               </div>
             </label>
 
             <label class="cursor-pointer">
               <input type="radio" name="bookingType" value="CULTURAL" class="peer sr-only" />
-              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-[#2563eb] peer-checked:bg-blue-50 transition flex items-center gap-2">
+              <div class="p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 peer-checked:border-[#2563eb] peer-checked:bg-blue-50 dark:peer-checked:bg-blue-950/40 transition flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full bg-[#2563eb] shrink-0"></span>
                 <div>
-                  <div class="text-xs font-extrabold text-slate-900">CULTURAL</div>
-                  <div class="text-[11px] text-slate-500">Blue when Confirmed</div>
+                  <div class="text-xs font-extrabold text-slate-900 dark:text-white">CULTURAL</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Blue when Confirmed</div>
                 </div>
               </div>
             </label>
@@ -594,47 +693,47 @@
         <!-- Start Date & Optional Multi-Day End Date -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="editor-date" class="block text-xs font-bold text-slate-700 mb-1">Start Date</label>
+            <label for="editor-date" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Start Date</label>
             <input id="editor-date" type="date" required
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-indigo-500/30 focus:border-slate-900 dark:focus:border-indigo-500" />
           </div>
           <div>
-            <label for="editor-end-date" class="block text-xs font-bold text-slate-700 mb-1">
+            <label for="editor-end-date" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
               End Date <span class="font-normal text-slate-400">(Multi-day optional)</span>
             </label>
             <input id="editor-end-date" type="date"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-indigo-500/30 focus:border-slate-900 dark:focus:border-indigo-500" />
           </div>
         </div>
 
         <!-- Title (Name, Rank/Unit, Count like "Hevisi 15") -->
         <div>
-          <label for="editor-title" class="block text-xs font-bold text-slate-700 mb-1">
+          <label for="editor-title" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Title (Name, Rank/Unit, Count e.g. "Hevisi 15")
           </label>
           <input id="editor-title" type="text" required
             placeholder="e.g., Sgt Perera - Hevisi 15 / රංග කල"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-indigo-500/30 focus:border-slate-900 dark:focus:border-indigo-500" />
         </div>
 
         <!-- Optional Notes -->
         <div>
-          <label for="editor-notes" class="block text-xs font-bold text-slate-700 mb-1">
+          <label for="editor-notes" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Notes <span class="font-normal text-slate-400">(Optional)</span>
           </label>
           <textarea id="editor-notes" rows="2"
             placeholder="Instruments, sound set, location, time, or contact notes..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900"></textarea>
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-indigo-500/30 focus:border-slate-900 dark:focus:border-indigo-500"></textarea>
         </div>
 
         <!-- Form Actions -->
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
           <button type="button" data-dismiss="booking-editor-modal"
-            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             Cancel
           </button>
           <button id="editor-save-btn" type="submit"
-            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 active:scale-95 transition shadow-xs">
+            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 active:scale-95 transition shadow-xs">
             Save Booking
           </button>
         </div>
@@ -645,20 +744,20 @@
   <!-- ===================================================================== -->
   <!-- MODAL 3: DELETE CONFIRMATION MODAL (ADMIN MODE ONLY)                  -->
   <!-- ===================================================================== -->
-  <div id="delete-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
-      <div class="w-10 h-10 rounded-full bg-red-100 text-[#dc2626] flex items-center justify-center mb-3">
+  <div id="delete-confirm-modal" class="modal-dialog hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 dark:border-slate-800">
+      <div class="w-10 h-10 rounded-full bg-red-100 dark:bg-red-950/60 text-[#dc2626] dark:text-red-400 flex items-center justify-center mb-3">
         <i data-lucide="trash-2" class="w-5 h-5"></i>
       </div>
-      <h3 class="text-base font-extrabold text-slate-900">Delete Booking?</h3>
-      <p id="delete-target-label" class="text-xs text-slate-600 mt-1 break-words"></p>
+      <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Delete Booking?</h3>
+      <p id="delete-target-label" class="text-xs text-slate-600 dark:text-slate-300 mt-1 break-words"></p>
       <div class="flex items-center justify-end gap-2 mt-5">
         <button type="button" data-dismiss="delete-confirm-modal"
-          class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200">
+          class="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
           Cancel
         </button>
         <button id="execute-delete-btn" type="button"
-          class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#dc2626] hover:bg-red-700">
+          class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#dc2626] hover:bg-red-700 active:scale-95 transition">
           Delete
         </button>
       </div>
@@ -668,55 +767,55 @@
   <!-- ===================================================================== -->
   <!-- MODAL 4: CHANGE STAFF PASSCODE MODAL                                  -->
   <!-- ===================================================================== -->
-  <div id="change-passcode-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+  <div id="change-passcode-modal" class="modal-dialog hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200 dark:border-slate-800 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
           <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
             <i data-lucide="key-round" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Change Staff Passcode</h3>
-            <p class="text-xs text-slate-500">Update shared Admin Mode passcode</p>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Change Staff Passcode</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Update shared Admin Mode passcode</p>
           </div>
         </div>
         <button type="button" data-dismiss="change-passcode-modal"
-          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
       <form id="change-passcode-form" class="space-y-3.5">
         <div>
-          <label for="current-passcode-input" class="block text-xs font-bold text-slate-700 mb-1">Current Passcode</label>
+          <label for="current-passcode-input" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Current Passcode</label>
           <input id="current-passcode-input" type="password" required autocomplete="current-password"
             placeholder="Enter current passcode..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-indigo-500/30 focus:border-slate-900 dark:focus:border-indigo-500" />
         </div>
 
         <div>
-          <label for="new-passcode-input" class="block text-xs font-bold text-slate-700 mb-1">New Passcode</label>
+          <label for="new-passcode-input" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">New Passcode</label>
           <input id="new-passcode-input" type="password" required minlength="3" autocomplete="new-password"
             placeholder="Enter new passcode..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-indigo-500/30 focus:border-slate-900 dark:focus:border-indigo-500" />
         </div>
 
         <div>
-          <label for="confirm-passcode-input" class="block text-xs font-bold text-slate-700 mb-1">Confirm New Passcode</label>
+          <label for="confirm-passcode-input" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Confirm New Passcode</label>
           <input id="confirm-passcode-input" type="password" required minlength="3" autocomplete="new-password"
             placeholder="Re-enter new passcode..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-indigo-500/30 focus:border-slate-900 dark:focus:border-indigo-500" />
         </div>
 
-        <p id="change-passcode-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+        <p id="change-passcode-error" class="hidden text-xs font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-xl px-3 py-2"></p>
 
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" data-dismiss="change-passcode-modal"
-            class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200">
+            class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">
             Cancel
           </button>
           <button id="save-new-passcode-btn" type="submit"
-            class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 active:scale-95 transition">
+            class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 dark:hover:bg-indigo-500 active:scale-95 transition">
             Save to Firebase
           </button>
         </div>
@@ -727,34 +826,35 @@
   <!-- ===================================================================== -->
   <!-- MODAL 5: UPCOMING EVENT REMINDERS (TOMORROW'S BOOKINGS)               -->
   <!-- ===================================================================== -->
-  <div id="notifications-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+  <div id="notifications-modal" class="modal-sheet hidden fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-3 sm:hidden"></div>
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
             <i data-lucide="bell-ring" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-slate-900">Tomorrow's Event Alerts</h3>
-            <p class="text-xs text-slate-500">Daily reminder for upcoming bookings</p>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Tomorrow's Event Alerts</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Daily reminder for upcoming bookings</p>
           </div>
         </div>
         <button type="button" data-dismiss="notifications-modal"
-          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div id="notifications-permission-banner" class="hidden mb-3 rounded-xl border border-amber-200 bg-amber-50 p-3 flex items-center justify-between gap-2">
-        <span class="text-xs font-bold text-amber-900">Allow Android notification permission to receive alerts.</span>
+      <div id="notifications-permission-banner" class="hidden mb-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-amber-900 dark:text-amber-200">Allow Android notification permission to receive alerts.</span>
         <button id="notifications-allow-btn" type="button"
           class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-extrabold shrink-0 hover:bg-amber-700 transition">
           Allow
         </button>
       </div>
 
-      <div id="notifications-exact-banner" class="hidden mb-3 rounded-xl border border-blue-200 bg-blue-50 p-3 flex items-center justify-between gap-2">
-        <span class="text-xs font-bold text-blue-900">Allow "Alarms & reminders" so Android 14+ delivers alerts on time.</span>
+      <div id="notifications-exact-banner" class="hidden mb-3 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 p-3 flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-blue-900 dark:text-blue-200">Allow "Alarms &amp; reminders" so Android 14+ delivers alerts on time.</span>
         <button id="notifications-exact-btn" type="button"
           class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-extrabold shrink-0 hover:bg-blue-700 transition">
           Allow
@@ -762,39 +862,39 @@
       </div>
 
       <form id="notifications-form" class="space-y-4">
-        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer">
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 cursor-pointer">
           <div>
-            <div class="text-xs font-extrabold text-slate-900">Daily Reminder for Tomorrow</div>
-            <div class="text-[11px] text-slate-500">Notifies when tomorrow has bookings</div>
+            <div class="text-xs font-extrabold text-slate-900 dark:text-white">Daily Reminder for Tomorrow</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Notifies when tomorrow has bookings</div>
           </div>
-          <input id="notifications-enabled-input" type="checkbox" class="w-4 h-4 accent-slate-900" checked />
+          <input id="notifications-enabled-input" type="checkbox" class="w-4 h-4 accent-slate-900 dark:accent-indigo-500" checked />
         </label>
 
         <div>
-          <label for="notifications-time-input" class="block text-xs font-bold text-slate-700 mb-1">
+          <label for="notifications-time-input" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
             Daily Reminder Time (Evening Before)
           </label>
           <input id="notifications-time-input" type="time" value="19:00"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900/20 dark:focus:ring-indigo-500/30 focus:border-slate-900 dark:focus:border-indigo-500" />
         </div>
 
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-800">Events Tomorrow</span>
-            <span id="notifications-tomorrow-date" class="text-[11px] font-bold text-slate-500"></span>
+            <span class="text-xs font-extrabold text-slate-800 dark:text-slate-200">Events Tomorrow</span>
+            <span id="notifications-tomorrow-date" class="text-[11px] font-bold text-slate-500 dark:text-slate-400"></span>
           </div>
-          <div id="notifications-tomorrow-list" class="space-y-1.5 text-xs text-slate-600"></div>
+          <div id="notifications-tomorrow-list" class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300"></div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
           <button id="notifications-test-btn" type="button"
-            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 transition">
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition">
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
             <span>Test Notification</span>
           </button>
 
           <button type="submit"
-            class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition">
+            class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-900 dark:bg-indigo-600 text-white hover:bg-slate-800 dark:hover:bg-indigo-500 active:scale-95 transition">
             Save Reminder
           </button>
         </div>
@@ -820,7 +920,6 @@
       deleteDoc,
       doc,
       setDoc,
-      getDoc,
       onSnapshot,
       getDocs,
       serverTimestamp
@@ -829,7 +928,7 @@
     // =======================================================================
     // 1. CONFIGURATION CONSTANTS & FIREBASE CLIENT
     // =======================================================================
-    const DEFAULT_ADMIN_PASSCODE = "1234"; // Fallback staff passcode until fetched from Firestore
+    const DEFAULT_ADMIN_PASSCODE = "1234"; // Fallback staff passcode until changed & saved to Firestore
     const LOCAL_PASSCODE_KEY = "instrument_sound_admin_passcode_v1";
 
     const firebaseConfig = {
@@ -847,70 +946,37 @@
     const db = getFirestore(app);
     const bookingsCollection = collection(db, "bookings");
     const adminConfigDocRef = doc(db, "settings", "adminConfig");
-    let unsubscribePasscode = null;
-
-    function applyPasscodeSnapshot(snap) {
-      if (!snap || !snap.exists()) return false;
-      const data = snap.data() || {};
-      if (data.passcode !== undefined && data.passcode !== null) {
-        const syncedPw = String(data.passcode).trim();
-        if (syncedPw.length > 0) {
-          currentAdminPasscode = syncedPw;
-          writeSavedPasscode(syncedPw);
-          return true;
-        }
-      }
-      return false;
-    }
-
-    async function fetchLatestPasscodeFromFirebase() {
-      try {
-        const snap = await getDoc(adminConfigDocRef);
-        applyPasscodeSnapshot(snap);
-        return { ok: true, blocked: false };
-      } catch (err) {
-        console.warn("Direct passcode fetch status:", err?.code || err?.message || err);
-        return {
-          ok: false,
-          blocked: err?.code === "permission-denied"
-        };
-      }
-    }
-
-    function startPasscodeListener() {
-      if (typeof unsubscribePasscode === "function") {
-        unsubscribePasscode();
-        unsubscribePasscode = null;
-      }
-
-      fetchLatestPasscodeFromFirebase();
-
-      unsubscribePasscode = onSnapshot(
-        adminConfigDocRef,
-        (snap) => {
-          applyPasscodeSnapshot(snap);
-        },
-        (err) => {
-          console.warn("Admin passcode listener fallback:", err?.code || err?.message || err);
-        }
-      );
-    }
 
     function initFirebaseListeners() {
+      // Ensure Anonymous Auth session if enabled in Firebase Console so
+      // `allow read, write: if request.auth != null;` rules also succeed.
       signInAnonymously(auth).catch((err) => {
         console.warn("Anonymous auth optional fallback:", err?.code || err?.message || err);
       });
 
       onAuthStateChanged(auth, (user) => {
-        if (user) {
-          startPasscodeListener();
-          if (isUsingLocalFallback) {
-            startBookingsListener();
-          }
+        if (user && isUsingLocalFallback) {
+          startBookingsListener();
         }
       });
 
-      startPasscodeListener();
+      // Real-time listener on settings/adminConfig so passcode changes sync across devices
+      onSnapshot(
+        adminConfigDocRef,
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            if (typeof data.passcode === "string" && data.passcode.trim().length > 0) {
+              currentAdminPasscode = data.passcode;
+              writeSavedPasscode(data.passcode);
+            }
+          }
+        },
+        (err) => {
+          console.warn("Admin passcode listener fallback:", err?.code || err?.message || err);
+        }
+      );
+
       startBookingsListener();
     }
 
@@ -918,21 +984,22 @@
     // 2. APPLICATION STATE (DEFAULT = VIEWER MODE)
     // =======================================================================
     const LOCAL_CACHE_KEY = "instrument_sound_bookings_cache_v1";
-    let isAdminMode = false;
-    let activeTab = "calendar";
+    let isAdminMode = false; // Always starts in Viewer Mode on load
+    let activeTab = "calendar"; // "calendar" | "bookings" | "all" | "admin"
     let currentAdminPasscode = readSavedPasscode();
     const nowDate = new Date();
     let activeYear = nowDate.getFullYear();
-    let activeMonth = nowDate.getMonth();
+    let activeMonth = nowDate.getMonth(); // 0-indexed (0 = Jan, 11 = Dec)
     let selectedDate = toYMD(nowDate);
-    let currentFilter = "ALL";
-    let allListSetFilter = "ALL";
+    let currentFilter = "ALL"; // "ALL" | "PENDING" | "BAND" | "CULTURAL"
+    let allListSetFilter = "ALL"; // "ALL" | "BAND" | "CULTURAL" | "PENDING"
     let allFilterYear = "ALL";
     let allFilterMonth = "ALL";
     let allFilterDate = "";
     let searchTerm = "";
     let bookingsList = [];
     let isUsingLocalFallback = false;
+    let isInitialSyncPending = true;
     let hasShownPermissionNotice = false;
     let unsubscribeBookings = null;
 
@@ -1092,7 +1159,10 @@
         unsubscribeBookings = null;
       }
 
+      isInitialSyncPending = true;
+
       if (!isDeviceOnline()) {
+        isInitialSyncPending = false;
         applyOfflineUiState();
         return;
       }
@@ -1107,6 +1177,7 @@
             applyOfflineUiState();
             return;
           }
+          isInitialSyncPending = false;
           isUsingLocalFallback = false;
           hasShownPermissionNotice = false;
           bookingsList = snapshot.docs.map((docSnap) => ({
@@ -1118,6 +1189,7 @@
           renderWorkspace();
         },
         async (error) => {
+          isInitialSyncPending = false;
           console.warn("Firestore listener status:", error?.code || error?.message || error);
           applyOfflineUiState();
 
@@ -1125,6 +1197,7 @@
             return;
           }
 
+          // If rules were just published in Firebase Console, try a one-shot fetch
           if (error?.code === "permission-denied") {
             try {
               const snap = await getDocs(bookingsCollection);
@@ -1132,6 +1205,7 @@
                 applyOfflineUiState();
                 return;
               }
+              isInitialSyncPending = false;
               isUsingLocalFallback = false;
               hasShownPermissionNotice = false;
               bookingsList = snap.docs.map((docSnap) => ({
@@ -1180,7 +1254,6 @@
 
     window.addEventListener("online", () => {
       if (isDeviceOnline()) {
-        startPasscodeListener();
         startBookingsListener();
       }
     });
@@ -1189,11 +1262,8 @@
       if (!document.hidden) {
         if (!isDeviceOnline()) {
           applyOfflineUiState();
-        } else {
-          fetchLatestPasscodeFromFirebase();
-          if (isUsingLocalFallback) {
-            startBookingsListener();
-          }
+        } else if (isUsingLocalFallback) {
+          startBookingsListener();
         }
       }
     });
@@ -1209,7 +1279,7 @@
         return {
           label: "PENDING (Orange)",
           pillClass: "bg-[#ea580c] text-white",
-          cardClass: "bg-orange-50/80 border-orange-200",
+          cardClass: "bg-orange-50/85 dark:bg-orange-950/30 border-orange-200 dark:border-orange-900/60 border-l-4 border-l-[#ea580c]",
           badgeClass: "bg-[#ea580c] text-white"
         };
       }
@@ -1218,7 +1288,7 @@
         return {
           label: "CONFIRMED BAND (Red)",
           pillClass: "bg-[#dc2626] text-white",
-          cardClass: "bg-red-50/80 border-red-200",
+          cardClass: "bg-red-50/85 dark:bg-red-950/30 border-red-200 dark:border-red-900/60 border-l-4 border-l-[#dc2626]",
           badgeClass: "bg-[#dc2626] text-white"
         };
       }
@@ -1226,7 +1296,7 @@
       return {
         label: "CONFIRMED CULTURAL (Blue)",
         pillClass: "bg-[#2563eb] text-white",
-        cardClass: "bg-blue-50/80 border-blue-200",
+        cardClass: "bg-blue-50/85 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900/60 border-l-4 border-l-[#2563eb]",
         badgeClass: "bg-[#2563eb] text-white"
       };
     }
@@ -1249,27 +1319,38 @@
 
       if (state === "LIVE" && isDeviceOnline()) {
         badge.className =
-          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Live`;
+          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 shrink-0";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>Live`;
       } else if (state === "OFFLINE" || !isDeviceOnline()) {
         if (!isDeviceOnline()) {
           badge.className =
-            "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-red-100 text-red-700 shrink-0";
-          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>Offline`;
+            "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-red-100 dark:bg-red-950/70 text-red-700 dark:text-red-300 shrink-0";
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-red-600 dark:bg-red-400"></span>Offline`;
         } else {
           badge.className =
-            "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0";
-          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>Local Mode`;
+            "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 shrink-0";
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400"></span>Local Mode`;
         }
       } else {
         badge.className =
-          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 text-slate-700 shrink-0";
+          "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0";
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse"></span>Syncing`;
       }
     }
 
+    // Dark / Light Theme Toggle
+    document.getElementById("theme-toggle-btn")?.addEventListener("click", () => {
+      const root = document.documentElement;
+      const nextDark = !root.classList.contains("dark");
+      root.classList.toggle("dark", nextDark);
+      try {
+        localStorage.setItem("instrument_sound_theme_v1", nextDark ? "dark" : "light");
+      } catch (_) {}
+      refreshLucideIcons();
+    });
+
     // =======================================================================
-    // 5. TAB SWITCHING, ADMIN / VIEWER MODE & PASSCODE AUTH
+    // 5. TAB SWITCHING & ADMIN / VIEWER MODE VISIBILITY
     // =======================================================================
     function switchTab(tabName) {
       const validTabs = ["calendar", "bookings", "all", "admin"];
@@ -1286,17 +1367,26 @@
 
       document.querySelectorAll(".app-tab-btn").forEach((btn) => {
         const isCurrent = btn.getAttribute("data-tab") === activeTab;
-        if (btn.id === "tab-btn-admin" && !isAdminMode) {
+        const isAdminTabBtn = btn.id === "tab-btn-admin" || btn.id === "mobile-tab-btn-admin";
+        if (isAdminTabBtn && !isAdminMode) {
           btn.classList.add("hidden");
-          btn.classList.remove("inline-flex");
+          btn.classList.remove("inline-flex", "flex");
           return;
         }
-        if (btn.id === "tab-btn-admin") {
+        if (isAdminTabBtn) {
           btn.classList.remove("hidden");
         }
-        btn.className = isCurrent
-          ? "app-tab-btn flex-1 sm:flex-initial min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-900 text-white transition"
-          : "app-tab-btn flex-1 sm:flex-initial min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold whitespace-nowrap bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+
+        const isMobile = btn.id.startsWith("mobile-tab-btn-");
+        if (isMobile) {
+          btn.className = isCurrent
+            ? "app-tab-btn relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[11px] font-extrabold text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 transition"
+            : "app-tab-btn relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition";
+        } else {
+          btn.className = isCurrent
+            ? "app-tab-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-900 dark:bg-indigo-600 text-white transition"
+            : "app-tab-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition";
+        }
       });
 
       refreshLucideIcons();
@@ -1325,6 +1415,7 @@
       const modeToggleBtn = document.getElementById("mode-toggle-btn");
       const adminBanner = document.getElementById("admin-active-banner");
       const adminTabBtn = document.getElementById("tab-btn-admin");
+      const mobileAdminTabBtn = document.getElementById("mobile-tab-btn-admin");
 
       if (isAdminMode) {
         headerNewBtn?.classList.remove("hidden");
@@ -1339,6 +1430,8 @@
         adminBanner?.classList.remove("hidden");
         adminTabBtn?.classList.remove("hidden");
         adminTabBtn?.classList.add("inline-flex");
+        mobileAdminTabBtn?.classList.remove("hidden");
+        mobileAdminTabBtn?.classList.add("flex");
 
         if (modeToggleBtn) {
           modeToggleBtn.className =
@@ -1358,6 +1451,8 @@
         adminBanner?.classList.add("hidden");
         adminTabBtn?.classList.add("hidden");
         adminTabBtn?.classList.remove("inline-flex");
+        mobileAdminTabBtn?.classList.add("hidden");
+        mobileAdminTabBtn?.classList.remove("flex");
 
         if (activeTab === "admin") {
           switchTab("calendar");
@@ -1365,14 +1460,13 @@
 
         if (modeToggleBtn) {
           modeToggleBtn.className =
-            "inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 active:scale-95 transition shadow-xs";
+            "inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white active:scale-95 transition shadow-xs";
           modeToggleBtn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i><span>Staff Login</span>`;
         }
       }
     }
 
     function openPasswordModal() {
-      fetchLatestPasscodeFromFirebase();
       const modal = document.getElementById("password-modal");
       const input = document.getElementById("passcode-input");
       const errEl = document.getElementById("passcode-error");
@@ -1387,11 +1481,9 @@
 
     function exitAdminMode() {
       isAdminMode = false;
-      if (activeTab === "admin") {
-        switchTab("calendar");
-      }
+      switchTab("calendar");
       renderWorkspace();
-      showToast("Locked Admin Mode", "info");
+      showToast("Locked — back in Viewer Mode", "info");
     }
 
     document.getElementById("mode-toggle-btn")?.addEventListener("click", () => {
@@ -1410,27 +1502,11 @@
       input.type = input.type === "password" ? "text" : "password";
     });
 
-    document.getElementById("passcode-form")?.addEventListener("submit", async (e) => {
+    document.getElementById("passcode-form")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("passcode-input");
       const errEl = document.getElementById("passcode-error");
-      const submitBtn = e.target.querySelector('button[type="submit"]');
       const entered = String(input?.value || "").trim();
-
-      if (!entered) return;
-
-      let fetchStatus = { ok: true, blocked: false };
-      if (entered !== currentAdminPasscode) {
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = "Checking Firebase...";
-        }
-        fetchStatus = await fetchLatestPasscodeFromFirebase();
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Unlock Admin Mode";
-        }
-      }
 
       if (entered === currentAdminPasscode) {
         isAdminMode = true;
@@ -1439,16 +1515,12 @@
         renderWorkspace();
         showToast("Admin Mode unlocked", "success");
       } else {
-        if (errEl) {
-          errEl.textContent = fetchStatus.blocked
-            ? "Firestore blocked reading settings/adminConfig (check Rules / GitHub Authorized Domain)."
-            : "Incorrect passcode. Please try again.";
-          errEl.classList.remove("hidden");
-        }
+        errEl?.classList.remove("hidden");
         input?.select();
       }
     });
 
+    // Change Staff Passcode Modal Handlers
     function openChangePasscodeModal() {
       if (!isAdminMode) return;
       document.getElementById("change-passcode-form")?.reset();
@@ -1527,14 +1599,15 @@
       if (!gridEl) return;
 
       const firstDayOfMonth = new Date(activeYear, activeMonth, 1);
-      const startWeekday = firstDayOfMonth.getDay();
+      const startWeekday = firstDayOfMonth.getDay(); // 0 = Sun
       const daysInMonth = new Date(activeYear, activeMonth + 1, 0).getDate();
       const todayYmd = toYMD(new Date());
 
       let cellsHtml = "";
 
+      // Leading empty slots before day 1
       for (let i = 0; i < startWeekday; i++) {
-        cellsHtml += `<div class="calendar-cell bg-slate-50/60 p-1.5"></div>`;
+        cellsHtml += `<div class="calendar-cell bg-slate-50/60 dark:bg-slate-950/40 p-1.5"></div>`;
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
@@ -1547,7 +1620,7 @@
           ? "bg-indigo-600 text-white shadow-2xs"
           : isToday
             ? "bg-emerald-600 text-white"
-            : "text-slate-700";
+            : "text-slate-700 dark:text-slate-300";
 
         const pillsHtml = dayBookings
           .slice(0, 3)
@@ -1564,15 +1637,15 @@
         const extraCount = dayBookings.length - 3;
         const extraHtml =
           extraCount > 0
-            ? `<div class="text-[10px] font-extrabold text-slate-500 px-1">+${extraCount} more</div>`
+            ? `<div class="text-[10px] font-extrabold text-slate-500 dark:text-slate-400 px-1">+${extraCount} more</div>`
             : "";
 
         cellsHtml += `
           <button type="button" data-select-date="${ymd}"
-            class="calendar-cell w-full text-left p-1.5 flex flex-col gap-1 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-400 hover:bg-slate-50 ${isSelected ? "bg-indigo-50/85 rounded-lg ring-2 ring-inset ring-indigo-500/70" : ""}">
+            class="calendar-cell w-full text-left p-1.5 flex flex-col gap-1 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-400 hover:bg-slate-50 dark:hover:bg-slate-800/70 ${isSelected ? "bg-indigo-50/85 dark:bg-indigo-950/50 rounded-lg ring-2 ring-inset ring-indigo-500/70" : ""}">
             <div class="flex items-center justify-between w-full">
               <span class="w-5 h-5 rounded-full text-[11px] font-extrabold flex items-center justify-center ${dayBadgeClass}">${day}</span>
-              ${dayBookings.length > 0 ? `<span class="text-[10px] font-bold ${isSelected ? "text-indigo-700" : "text-slate-400"}">${dayBookings.length}</span>` : ""}
+              ${dayBookings.length > 0 ? `<span class="text-[10px] font-bold ${isSelected ? "text-indigo-700 dark:text-indigo-300" : "text-slate-400 dark:text-slate-500"}">${dayBookings.length}</span>` : ""}
             </div>
             <div class="space-y-0.5 w-full min-w-0">
               ${pillsHtml}
@@ -1582,12 +1655,13 @@
         `;
       }
 
+      // Trailing empty slots to complete the final row cleanly
       const totalSlots = startWeekday + daysInMonth;
       const remainder = totalSlots % 7;
       if (remainder !== 0) {
         const trailing = 7 - remainder;
         for (let i = 0; i < trailing; i++) {
-          cellsHtml += `<div class="calendar-cell bg-slate-50/60 p-1.5"></div>`;
+          cellsHtml += `<div class="calendar-cell bg-slate-50/60 dark:bg-slate-950/40 p-1.5"></div>`;
         }
       }
 
@@ -1602,6 +1676,155 @@
           renderWorkspace();
         });
       });
+    }
+
+    function formatShortYMD(ymd) {
+      if (!ymd || typeof ymd !== "string") return "";
+      const parts = ymd.split("-");
+      if (parts.length !== 3) return ymd;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      if (Number.isNaN(d.getTime())) return ymd;
+      return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(d);
+    }
+
+    function renderSkeletonCardsHtml(count = 2) {
+      return Array.from({ length: count })
+        .map(
+          () => `
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-3.5 animate-pulse space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="h-4 w-28 rounded bg-slate-200 dark:bg-slate-700"></div>
+                <div class="h-3.5 w-16 rounded bg-slate-200 dark:bg-slate-700"></div>
+              </div>
+              <div class="h-4 w-3/4 rounded bg-slate-200 dark:bg-slate-700"></div>
+              <div class="h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-700"></div>
+            </div>
+          `
+        )
+        .join("");
+    }
+
+    async function shareBookingById(bookingId) {
+      const b = bookingsList.find((item) => item.id === bookingId);
+      if (!b) return;
+      const spec = getBookingColorSpec(b);
+      const dateStr =
+        b.endDate && b.endDate !== b.date
+          ? `${b.date} to ${b.endDate}`
+          : b.date || "";
+      const text = [
+        b.title || "(Untitled)",
+        `Date: ${dateStr}`,
+        `Status: ${spec.label}`,
+        b.notes ? `Notes: ${b.notes}` : ""
+      ]
+        .filter(Boolean)
+        .join("\n");
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: b.title || "Booking Details", text });
+          return;
+        } catch (_) {
+          // Fall through to clipboard copy if share cancelled/unsupported
+        }
+      }
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast("Booking details copied", "success");
+          return;
+        }
+      } catch (_) {}
+
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Booking details copied", "success");
+      } catch (_) {
+        showToast("Could not copy booking details", "error");
+      } finally {
+        ta.remove();
+      }
+    }
+
+    function renderBookingCardHtml(b) {
+      const spec = getBookingColorSpec(b);
+      const isPending = (b.status || "PENDING").toUpperCase() === "PENDING";
+      const isMultiDay = Boolean(b.endDate && b.endDate !== b.date);
+      const dateRangeLabel = isMultiDay
+        ? `${formatShortYMD(b.date)} &ndash; ${formatShortYMD(b.endDate)}`
+        : formatShortYMD(b.date || "");
+
+      const adminButtonsHtml = isAdminMode
+        ? `
+          ${
+            isPending
+              ? `<button type="button" data-confirm-id="${escapeAttr(b.id)}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 transition">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>Confirm</span>
+                </button>`
+              : ""
+          }
+          <button type="button" data-edit-id="${escapeAttr(b.id)}"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span>Edit</span>
+          </button>
+          <button type="button" data-delete-id="${escapeAttr(b.id)}"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-50 dark:bg-red-950/60 text-[#dc2626] dark:text-red-400 border border-red-200 dark:border-red-900 hover:bg-red-100 dark:hover:bg-red-950 active:scale-95 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Delete</span>
+          </button>
+        `
+        : "";
+
+      return `
+        <div class="rounded-xl border p-3.5 shadow-2xs transition-colors ${spec.cardClass}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${spec.badgeClass}">${escapeHtml(spec.label)}</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/80 dark:bg-slate-900/70 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
+              <i data-lucide="calendar" class="w-3 h-3 opacity-70"></i>
+              <span>${dateRangeLabel}</span>
+            </span>
+          </div>
+          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white mt-2 break-words">${escapeHtml(b.title || "(Untitled)")}</h4>
+          ${b.notes ? `<p class="text-xs text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-line break-words">${escapeHtml(b.notes)}</p>` : ""}
+          <div class="flex flex-wrap items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-200/70 dark:border-slate-700/60">
+            <button type="button" data-share-id="${escapeAttr(b.id)}"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300/80 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 active:scale-95 transition">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              <span>Share</span>
+            </button>
+            ${adminButtonsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindBookingCardActions(containerEl) {
+      if (!containerEl) return;
+      containerEl.querySelectorAll("button[data-share-id]").forEach((btn) => {
+        btn.addEventListener("click", () => shareBookingById(btn.getAttribute("data-share-id")));
+      });
+      if (isAdminMode) {
+        containerEl.querySelectorAll("button[data-confirm-id]").forEach((btn) => {
+          btn.addEventListener("click", () => confirmBookingById(btn.getAttribute("data-confirm-id")));
+        });
+        containerEl.querySelectorAll("button[data-edit-id]").forEach((btn) => {
+          btn.addEventListener("click", () => openBookingEditor(btn.getAttribute("data-edit-id")));
+        });
+        containerEl.querySelectorAll("button[data-delete-id]").forEach((btn) => {
+          btn.addEventListener("click", () => openDeleteModal(btn.getAttribute("data-delete-id")));
+        });
+      }
     }
 
     function renderSelectedDatePanel() {
@@ -1623,87 +1846,49 @@
 
       const headingEl = document.getElementById("selected-date-heading");
       const countEl = document.getElementById("selected-date-count");
-      const tabBadgeEl = document.getElementById("tab-day-badge");
       const quickSummaryEl = document.getElementById("quick-selected-summary");
       const cardsEl = document.getElementById("selected-date-cards");
 
       if (headingEl) headingEl.textContent = fullFormatter.format(dateObj);
       if (countEl) countEl.textContent = `${items.length} ${items.length === 1 ? "booking" : "bookings"}`;
-      if (tabBadgeEl) tabBadgeEl.textContent = String(items.length);
+      document.querySelectorAll('[data-badge="day"]').forEach((el) => {
+        el.textContent = String(items.length);
+      });
       if (quickSummaryEl) {
         quickSummaryEl.textContent = `Selected: ${shortFormatter.format(dateObj)} (${items.length} ${items.length === 1 ? "booking" : "bookings"})`;
       }
 
       if (!cardsEl) return;
 
-      if (items.length === 0) {
-        cardsEl.innerHTML = `
-          <div class="rounded-xl border border-dashed border-slate-200 p-6 text-center">
-            <p class="text-xs sm:text-sm font-bold text-slate-500">No bookings on this date</p>
-            <p class="text-[11px] text-slate-400 mt-1">Switch filter chips or select another date on the calendar</p>
-          </div>
-        `;
+      if (isInitialSyncPending && bookingsList.length === 0) {
+        cardsEl.innerHTML = renderSkeletonCardsHtml(2);
         return;
       }
 
-      cardsEl.innerHTML = items
-        .map((b) => {
-          const spec = getBookingColorSpec(b);
-          const isPending = (b.status || "PENDING").toUpperCase() === "PENDING";
-          const dateRangeLabel =
-            b.endDate && b.endDate !== b.date ? `${b.date} → ${b.endDate}` : b.date || "";
-
-          const adminActionsHtml = isAdminMode
-            ? `
-              <div class="flex flex-wrap items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-200/70">
-                ${
-                  isPending
-                    ? `<button type="button" data-confirm-id="${escapeAttr(b.id)}"
-                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 transition">
-                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                        <span>Confirm</span>
-                      </button>`
-                    : ""
-                }
-                <button type="button" data-edit-id="${escapeAttr(b.id)}"
-                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  <span>Edit</span>
-                </button>
-                <button type="button" data-delete-id="${escapeAttr(b.id)}"
-                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-[#dc2626] border border-red-200 hover:bg-red-100 transition">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  <span>Delete</span>
-                </button>
-              </div>
-            `
-            : "";
-
-          return `
-            <div class="rounded-xl border p-3.5 ${spec.cardClass}">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${spec.badgeClass}">${escapeHtml(spec.label)}</span>
-                <span class="text-[11px] font-semibold text-slate-500">${dateRangeLabel}</span>
-              </div>
-              <h4 class="text-sm font-extrabold text-slate-900 mt-1.5 break-words">${escapeHtml(b.title || "(Untitled)")}</h4>
-              ${b.notes ? `<p class="text-xs text-slate-600 mt-1 whitespace-pre-line break-words">${escapeHtml(b.notes)}</p>` : ""}
-              ${adminActionsHtml}
+      if (items.length === 0) {
+        const emptyAddBtn = isAdminMode
+          ? `<button type="button" id="empty-day-add-btn"
+              class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 dark:bg-indigo-600 text-white hover:bg-slate-800 dark:hover:bg-indigo-500 active:scale-95 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Booking for this day</span>
+            </button>`
+          : "";
+        cardsEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/30 p-6 text-center">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="calendar-plus" class="w-5 h-5"></i>
             </div>
-          `;
-        })
-        .join("");
-
-      if (isAdminMode) {
-        cardsEl.querySelectorAll("button[data-confirm-id]").forEach((btn) => {
-          btn.addEventListener("click", () => confirmBookingById(btn.getAttribute("data-confirm-id")));
-        });
-        cardsEl.querySelectorAll("button[data-edit-id]").forEach((btn) => {
-          btn.addEventListener("click", () => openBookingEditor(btn.getAttribute("data-edit-id")));
-        });
-        cardsEl.querySelectorAll("button[data-delete-id]").forEach((btn) => {
-          btn.addEventListener("click", () => openDeleteModal(btn.getAttribute("data-delete-id")));
-        });
+            <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">No bookings on this date</p>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Switch filter chips or pick another date on the calendar</p>
+            ${emptyAddBtn}
+          </div>
+        `;
+        document.getElementById("empty-day-add-btn")?.addEventListener("click", () => openBookingEditor(null));
+        return;
       }
+
+      cardsEl.innerHTML = items.map(renderBookingCardHtml).join("");
+      bindBookingCardActions(cardsEl);
     }
 
     function renderSearchMatches() {
@@ -1723,7 +1908,7 @@
       sectionEl.classList.remove("hidden");
 
       if (matches.length === 0) {
-        gridEl.innerHTML = `<p class="text-xs text-slate-400 py-2 col-span-full">No matching bookings found.</p>`;
+        gridEl.innerHTML = `<p class="text-xs text-slate-400 dark:text-slate-500 py-2 col-span-full">No matching bookings found.</p>`;
         return;
       }
 
@@ -1736,9 +1921,9 @@
               class="w-full text-left p-2.5 rounded-xl border hover:shadow-2xs transition ${spec.cardClass}">
               <div class="flex items-center justify-between gap-2 text-[10px] font-extrabold">
                 <span class="px-1.5 py-0.5 rounded ${spec.badgeClass}">${escapeHtml(spec.label)}</span>
-                <span class="text-slate-500">${escapeHtml(b.date || "")}</span>
+                <span class="text-slate-500 dark:text-slate-400">${escapeHtml(b.date || "")}</span>
               </div>
-              <div class="text-xs font-extrabold text-slate-900 mt-1 truncate">${escapeHtml(b.title || "(Untitled)")}</div>
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white mt-1 truncate">${escapeHtml(b.title || "(Untitled)")}</div>
             </button>
           `;
         })
@@ -1775,6 +1960,24 @@
       });
     });
 
+    // Backdrop tap & Escape key dismiss for all modals
+    document.querySelectorAll(".modal-sheet, .modal-dialog").forEach((modalEl) => {
+      modalEl.addEventListener("click", (e) => {
+        if (e.target === modalEl) {
+          closeModal(modalEl.id);
+        }
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      document.querySelectorAll(".modal-sheet, .modal-dialog").forEach((modalEl) => {
+        if (!modalEl.classList.contains("hidden")) {
+          closeModal(modalEl.id);
+        }
+      });
+    });
+
     function syncEditorColorPreview() {
       const status = document.querySelector('input[name="status"]:checked')?.value || "CONFIRMED";
       const bookingType = document.querySelector('input[name="bookingType"]:checked')?.value || "BAND";
@@ -1784,15 +1987,15 @@
       const label = document.getElementById("editor-color-label");
 
       if (status === "PENDING") {
-        previewBox.className = "rounded-xl p-3 border flex items-center justify-between bg-orange-50 border-orange-200 text-orange-900 transition-colors";
+        previewBox.className = "rounded-xl p-3 border flex items-center justify-between bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-900 text-orange-900 dark:text-orange-200 transition-colors";
         dot.className = "w-3.5 h-3.5 rounded-full bg-[#ea580c]";
         label.textContent = "Color: ORANGE (Pending)";
       } else if (bookingType === "BAND") {
-        previewBox.className = "rounded-xl p-3 border flex items-center justify-between bg-red-50 border-red-200 text-red-900 transition-colors";
+        previewBox.className = "rounded-xl p-3 border flex items-center justify-between bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900 text-red-900 dark:text-red-200 transition-colors";
         dot.className = "w-3.5 h-3.5 rounded-full bg-[#dc2626]";
         label.textContent = "Color: RED (Confirmed Band)";
       } else {
-        previewBox.className = "rounded-xl p-3 border flex items-center justify-between bg-blue-50 border-blue-200 text-blue-900 transition-colors";
+        previewBox.className = "rounded-xl p-3 border flex items-center justify-between bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900 text-blue-900 dark:text-blue-200 transition-colors";
         dot.className = "w-3.5 h-3.5 rounded-full bg-[#2563eb]";
         label.textContent = "Color: BLUE (Confirmed Cultural)";
       }
@@ -1978,20 +2181,20 @@
         const isActive = key === allListSetFilter;
         if (key === "ALL") {
           chip.className = isActive
-            ? "all-set-chip px-3 py-2 rounded-xl text-xs font-extrabold border border-slate-900 bg-slate-900 text-white ring-2 ring-slate-900 transition"
-            : "all-set-chip px-3 py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 transition";
+            ? "all-set-chip px-3 py-2 rounded-xl text-xs font-extrabold border border-slate-900 dark:border-indigo-500 bg-slate-900 dark:bg-indigo-600 text-white ring-2 ring-slate-900 dark:ring-indigo-400 transition"
+            : "all-set-chip px-3 py-2 rounded-xl text-xs font-extrabold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition";
         } else if (key === "BAND") {
           chip.className = isActive
-            ? "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-[#dc2626] bg-[#dc2626] text-white ring-2 ring-slate-900 transition"
-            : "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-red-200 bg-red-50 text-red-900 hover:bg-red-100 transition";
+            ? "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-[#dc2626] bg-[#dc2626] text-white ring-2 ring-slate-900 dark:ring-white/70 transition"
+            : "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 text-red-900 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/50 transition";
         } else if (key === "CULTURAL") {
           chip.className = isActive
-            ? "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-[#2563eb] bg-[#2563eb] text-white ring-2 ring-slate-900 transition"
-            : "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-blue-200 bg-blue-50 text-blue-900 hover:bg-blue-100 transition";
+            ? "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-[#2563eb] bg-[#2563eb] text-white ring-2 ring-slate-900 dark:ring-white/70 transition"
+            : "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/30 text-blue-900 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/50 transition";
         } else if (key === "PENDING") {
           chip.className = isActive
-            ? "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-[#ea580c] bg-[#ea580c] text-white ring-2 ring-slate-900 transition"
-            : "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-orange-900 hover:bg-orange-100 transition";
+            ? "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-[#ea580c] bg-[#ea580c] text-white ring-2 ring-slate-900 dark:ring-white/70 transition"
+            : "all-set-chip inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border border-orange-200 dark:border-orange-900/60 bg-orange-50 dark:bg-orange-950/30 text-orange-900 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-950/50 transition";
         }
       });
     }
@@ -2028,8 +2231,9 @@
       populateYearFilterOptions();
       syncAllSetChipStyles();
 
-      const tabAllBadge = document.getElementById("tab-all-badge");
-      if (tabAllBadge) tabAllBadge.textContent = String(bookingsList.length);
+      document.querySelectorAll('[data-badge="all"]').forEach((el) => {
+        el.textContent = String(bookingsList.length);
+      });
 
       const monthSelect = document.getElementById("all-filter-month");
       const dateInput = document.getElementById("all-filter-date");
@@ -2083,74 +2287,34 @@
       if (countEl) countEl.textContent = String(filtered.length);
       if (!listEl) return;
 
-      if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="rounded-xl border border-dashed border-slate-200 p-6 text-center">
-            <p class="text-xs sm:text-sm font-bold text-slate-500">No bookings match these filters</p>
-            <p class="text-[11px] text-slate-400 mt-1">Change Date, Month, Year, or Set filter</p>
-          </div>
-        `;
+      if (isInitialSyncPending && bookingsList.length === 0) {
+        listEl.innerHTML = renderSkeletonCardsHtml(3);
         return;
       }
 
-      listEl.innerHTML = filtered
-        .map((b) => {
-          const spec = getBookingColorSpec(b);
-          const isPending = (b.status || "PENDING").toUpperCase() === "PENDING";
-          const dateRangeLabel =
-            b.endDate && b.endDate !== b.date ? `${b.date} → ${b.endDate}` : b.date || "";
-
-          const adminActionsHtml = isAdminMode
-            ? `
-              <div class="flex flex-wrap items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-200/70">
-                ${
-                  isPending
-                    ? `<button type="button" data-all-confirm-id="${escapeAttr(b.id)}"
-                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-700 transition">
-                        <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                        <span>Confirm</span>
-                      </button>`
-                    : ""
-                }
-                <button type="button" data-all-edit-id="${escapeAttr(b.id)}"
-                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 transition">
-                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                  <span>Edit</span>
-                </button>
-                <button type="button" data-all-remove-id="${escapeAttr(b.id)}"
-                  class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-[#dc2626] border border-red-200 hover:bg-red-100 transition">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                  <span>Remove</span>
-                </button>
-              </div>
-            `
-            : "";
-
-          return `
-            <div class="rounded-xl border p-3.5 ${spec.cardClass}">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${spec.badgeClass}">${escapeHtml(spec.label)}</span>
-                <span class="text-[11px] font-bold text-slate-600">${dateRangeLabel}</span>
-              </div>
-              <h4 class="text-sm font-extrabold text-slate-900 mt-1.5 break-words">${escapeHtml(b.title || "(Untitled)")}</h4>
-              ${b.notes ? `<p class="text-xs text-slate-600 mt-1 whitespace-pre-line break-words">${escapeHtml(b.notes)}</p>` : ""}
-              ${adminActionsHtml}
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/30 p-6 text-center">
+            <div class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-2.5">
+              <i data-lucide="search-x" class="w-5 h-5"></i>
             </div>
-          `;
-        })
-        .join("");
-
-      if (isAdminMode) {
-        listEl.querySelectorAll("button[data-all-confirm-id]").forEach((btn) => {
-          btn.addEventListener("click", () => confirmBookingById(btn.getAttribute("data-all-confirm-id")));
+            <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">No bookings match these filters</p>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Change Date, Month, Year, or Set filter</p>
+            <button type="button" id="empty-all-reset-btn"
+              class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 dark:bg-indigo-600 text-white hover:bg-slate-800 dark:hover:bg-indigo-500 active:scale-95 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset Filters</span>
+            </button>
+          </div>
+        `;
+        document.getElementById("empty-all-reset-btn")?.addEventListener("click", () => {
+          document.getElementById("all-reset-filters-btn")?.click();
         });
-        listEl.querySelectorAll("button[data-all-edit-id]").forEach((btn) => {
-          btn.addEventListener("click", () => openBookingEditor(btn.getAttribute("data-all-edit-id")));
-        });
-        listEl.querySelectorAll("button[data-all-remove-id]").forEach((btn) => {
-          btn.addEventListener("click", () => openDeleteModal(btn.getAttribute("data-all-remove-id")));
-        });
+        return;
       }
+
+      listEl.innerHTML = filtered.map(renderBookingCardHtml).join("");
+      bindBookingCardActions(listEl);
     }
 
     document.querySelectorAll(".all-set-chip").forEach((chip) => {
@@ -2215,20 +2379,20 @@
         const active = key === currentFilter;
         if (key === "ALL") {
           chip.className = active
-            ? "filter-chip px-3 py-1.5 rounded-xl text-xs font-bold transition border border-slate-900 bg-slate-900 text-white shrink-0 ring-2 ring-slate-900"
-            : "filter-chip px-3 py-1.5 rounded-xl text-xs font-bold transition border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 shrink-0";
+            ? "filter-chip px-3 py-1.5 rounded-xl text-xs font-bold transition border border-slate-900 dark:border-indigo-500 bg-slate-900 dark:bg-indigo-600 text-white shrink-0 ring-2 ring-slate-900 dark:ring-indigo-400"
+            : "filter-chip px-3 py-1.5 rounded-xl text-xs font-bold transition border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0";
         } else if (key === "PENDING") {
           chip.className = active
-            ? "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-[#ea580c] bg-[#ea580c] text-white shrink-0 ring-2 ring-slate-900"
-            : "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-orange-200 bg-orange-50 text-orange-800 hover:bg-orange-100 shrink-0";
+            ? "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-[#ea580c] bg-[#ea580c] text-white shrink-0 ring-2 ring-slate-900 dark:ring-white/70"
+            : "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-orange-200 dark:border-orange-900/60 bg-orange-50 dark:bg-orange-950/30 text-orange-800 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-950/50 shrink-0";
         } else if (key === "BAND") {
           chip.className = active
-            ? "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-[#dc2626] bg-[#dc2626] text-white shrink-0 ring-2 ring-slate-900"
-            : "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-red-200 bg-red-50 text-red-800 hover:bg-red-100 shrink-0";
+            ? "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-[#dc2626] bg-[#dc2626] text-white shrink-0 ring-2 ring-slate-900 dark:ring-white/70"
+            : "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/50 shrink-0";
         } else if (key === "CULTURAL") {
           chip.className = active
-            ? "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-[#2563eb] bg-[#2563eb] text-white shrink-0 ring-2 ring-slate-900"
-            : "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 shrink-0";
+            ? "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-[#2563eb] bg-[#2563eb] text-white shrink-0 ring-2 ring-slate-900 dark:ring-white/70"
+            : "filter-chip inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-blue-200 dark:border-blue-900/60 bg-blue-50 dark:bg-blue-950/30 text-blue-800 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/50 shrink-0";
         }
       });
     }
@@ -2290,11 +2454,11 @@
 
     function escapeHtml(value) {
       return String(value ?? "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function escapeAttr(value) {
@@ -2350,8 +2514,8 @@
             .map((b) => {
               const spec = getBookingColorSpec(b);
               return `
-                <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
-                  <span class="font-bold text-slate-900 truncate">${escapeHtml(b.title || "(Untitled)")}</span>
+                <div class="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5">
+                  <span class="font-bold text-slate-900 dark:text-white truncate">${escapeHtml(b.title || "(Untitled)")}</span>
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 ${spec.badgeClass}">${escapeHtml(spec.label.split(" ")[0])}</span>
                 </div>
               `;
